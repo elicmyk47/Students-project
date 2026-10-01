@@ -33,7 +33,7 @@
 **6. Role a profil** – `/profil`
 - Ukaž, že si uživatel může roli kdykoli změnit, a doučovatel si vybírá předměty
   ze seznamu.
-- Přihlas se jako **Kateřina Veselá** – má obě role (doučuje francouzštinu, sama hledá
+- Přihlas se jako **Kateřina Veselá** – má obě role (doučuje španělštinu, sama hledá
   pomoc s chemií).
 
 ## Co říct o dalším postupu

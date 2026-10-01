@@ -13,10 +13,7 @@ const SUBJECTS: [name: string, slug: string][] = [
   ["Český jazyk a literatura", "cesky-jazyk"],
   ["Anglický jazyk", "anglictina"],
   ["Německý jazyk", "nemcina"],
-  ["Francouzský jazyk", "francouzstina"],
   ["Španělský jazyk", "spanelstina"],
-  ["Ruský jazyk", "rustina"],
-  ["Latina", "latina"],
   ["Fyzika", "fyzika"],
   ["Chemie", "chemie"],
   ["Biologie", "biologie"],
@@ -24,7 +21,6 @@ const SUBJECTS: [name: string, slug: string][] = [
   ["Dějepis", "dejepis"],
   ["Základy společenských věd", "zsv"],
   ["Informatika", "informatika"],
-  ["Deskriptivní geometrie", "deskriptivni-geometrie"],
   ["Hudební výchova", "hudebni-vychova"],
   ["Výtvarná výchova", "vytvarna-vychova"],
 ];
@@ -37,6 +33,11 @@ async function seedSubjects() {
       create: { name, slug, order: index },
     });
   }
+  // Předměty, které ze seznamu zmizely, smažeme (i u doučovatelů, kteří je měli).
+  const { count } = await prisma.subject.deleteMany({
+    where: { slug: { notIn: SUBJECTS.map(([, slug]) => slug) } },
+  });
+  if (count > 0) console.log(`Odebrané předměty: ${count}`);
   console.log(`Předměty: ${SUBJECTS.length}`);
 }
 

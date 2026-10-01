@@ -85,9 +85,9 @@ export const DEMO_USERS: DemoUser[] = [
     grade: "3.A",
     isLearner: false,
     isTutor: true,
-    bio: "Programuju v Pythonu, baví mě matika a deskriptiva. Vysvětlím i to, co na hodině nestihneme.",
+    bio: "Programuju v Pythonu a baví mě matika. Vysvětlím i to, co na hodině nestihneme.",
     availability: "St a Čt odpoledne, online kdykoli",
-    subjects: ["matematika", "deskriptivni-geometrie", "informatika"],
+    subjects: ["matematika", "informatika"],
   },
   {
     email: "katerina.vesela@gymnaziumas.cz",
@@ -95,9 +95,9 @@ export const DEMO_USERS: DemoUser[] = [
     grade: "sexta",
     isLearner: true,
     isTutor: true,
-    bio: "Francouzštinu mám od malička z domova, ráda ji doučím. Sama hledám pomoc s chemií.",
+    bio: "Rok jsem žila ve Španělsku, ráda doučím španělštinu i angličtinu. Sama hledám pomoc s chemií.",
     availability: "Út a St po škole",
-    subjects: ["francouzstina", "anglictina"],
+    subjects: ["spanelstina", "anglictina"],
   },
 ];
 
