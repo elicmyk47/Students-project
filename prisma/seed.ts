@@ -23,7 +23,7 @@ const SUBJECTS: [name: string, slug: string][] = [
   ["Výtvarná výchova", "vytvarna-vychova"],
 ];
 
-// Ukázkoví doučovatelé pro vývoj (spouští se jen se SEED_DEMO=true).
+// Ukázkoví doučovatelé pro vývoj (spouští se jen s parametrem --demo: npm run db:demo).
 const DEMO_TUTORS = [
   {
     email: "jana.novakova@gymnaziumas.cz",
@@ -61,7 +61,7 @@ async function main() {
   }
   console.log(`Předměty: ${SUBJECTS.length}`);
 
-  if (process.env.SEED_DEMO === "true") {
+  if (process.argv.includes("--demo")) {
     for (const tutor of DEMO_TUTORS) {
       const subjects = await prisma.subject.findMany({
         where: { slug: { in: tutor.subjects } },
