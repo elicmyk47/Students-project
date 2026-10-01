@@ -1,0 +1,81 @@
+// Datový model aplikace pro doučování.
+// Vývoj běží na SQLite; pro nasazení stačí změnit `provider` na "postgresql"
+// a nastavit DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  image        String?
+  // Role: uživatel může být doučovaný, doučovatel, nebo obojí.
+  isLearner    Boolean  @default(false)
+  isTutor      Boolean  @default(false)
+  grade        String? // třída, např. "3.A"
+  bio          String   @default("")
+  availability String   @default("") // volný text, např. "Po a St odpoledne"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subjects             TutorSubject[]
+  conversationsAsLearner Conversation[] @relation("LearnerConversations")
+  conversationsAsTutor   Conversation[] @relation("TutorConversations")
+  messages             Message[]
+}
+
+model Subject {
+  id    String @id @default(cuid())
+  name  String @unique
+  slug  String @unique
+  order Int    @default(0)
+
+  tutors TutorSubject[]
+}
+
+model TutorSubject {
+  userId    String
+  subjectId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([userId, subjectId])
+  @@index([subjectId])
+}
+
+// Jedna konverzace na dvojici doučovaný–doučovatel.
+model Conversation {
+  id               String    @id @default(cuid())
+  learnerId        String
+  tutorId          String
+  learner          User      @relation("LearnerConversations", fields: [learnerId], references: [id], onDelete: Cascade)
+  tutor            User      @relation("TutorConversations", fields: [tutorId], references: [id], onDelete: Cascade)
+  learnerLastReadAt DateTime @default(now())
+  tutorLastReadAt   DateTime @default(now())
+  lastMessageAt    DateTime  @default(now())
+  createdAt        DateTime  @default(now())
+
+  messages Message[]
+
+  @@unique([learnerId, tutorId])
+  @@index([tutorId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  senderId       String
+  body           String
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
