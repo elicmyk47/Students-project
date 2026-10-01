@@ -2,6 +2,7 @@
 
 import { signIn } from "next-auth/react";
 import { useState } from "react";
+import { DEMO_LOGINS } from "@/lib/demo-data";
 
 export function GoogleButton() {
   return (
@@ -17,6 +18,23 @@ export function GoogleButton() {
       </svg>
       Přihlásit se přes Google
     </button>
+  );
+}
+
+export function DemoLoginButtons() {
+  return (
+    <div className="space-y-2">
+      {DEMO_LOGINS.map((account) => (
+        <button
+          key={account.email}
+          onClick={() => signIn("dev", { email: account.email, callbackUrl: "/" })}
+          className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-indigo-300 hover:bg-indigo-50"
+        >
+          <span className="font-medium">{account.label}</span>
+          <span className="text-xs text-slate-500">{account.role}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 

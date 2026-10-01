@@ -10,8 +10,9 @@
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
-    "db:demo": "tsx prisma/seed.ts --demo",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "setup": "node scripts/setup.mjs",
+    "demo:reset": "node scripts/setup.mjs --reset"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { DEV_LOGIN_ENABLED, SCHOOL_DOMAIN } from "@/lib/config";
 import { getCurrentUser } from "@/lib/session";
-import { DevLoginForm, GoogleButton } from "./LoginButtons";
+import { DemoLoginButtons, DevLoginForm, GoogleButton } from "./LoginButtons";
 
 const ERRORS: Record<string, string> = {
   domena: `Přihlásit se lze jen školním e-mailem @${SCHOOL_DOMAIN}.`,
@@ -33,7 +33,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/prihlaseni
         {DEV_LOGIN_ENABLED && (
           <div className="mt-8 border-t border-dashed border-slate-300 pt-6">
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-amber-600">
-              Jen pro vývoj
+              Ukázkové účty (jen pro vývoj)
+            </p>
+            <DemoLoginButtons />
+            <p className="mb-3 mt-6 text-xs font-medium uppercase tracking-wide text-amber-600">
+              Nebo vlastní testovací účet
             </p>
             <DevLoginForm domain={SCHOOL_DOMAIN} />
           </div>

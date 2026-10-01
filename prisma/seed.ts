@@ -1,4 +1,10 @@
 import { PrismaClient } from "@prisma/client";
+import { DEMO_CONVERSATIONS, DEMO_USERS } from "../src/lib/demo-data";
+
+// Použití:
+//   npx prisma db seed                       jen seznam předmětů
+//   npx prisma db seed -- --demo             + ukázkoví uživatelé a konverzace
+//   npx prisma db seed -- --demo --reset     nejdřív smaže všechny uživatele a zprávy
 
 const prisma = new PrismaClient();
 
@@ -23,35 +29,7 @@ const SUBJECTS: [name: string, slug: string][] = [
   ["Výtvarná výchova", "vytvarna-vychova"],
 ];
 
-// Ukázkoví doučovatelé pro vývoj (spouští se jen s parametrem --demo: npm run db:demo).
-const DEMO_TUTORS = [
-  {
-    email: "jana.novakova@gymnaziumas.cz",
-    name: "Jana Nováková",
-    grade: "4.A",
-    bio: "Maturuju z matiky a fyziky, ráda vysvětluju krok po kroku. Pomůžu s přípravou na písemky i přijímačky.",
-    availability: "Po a St odpoledne po 14:00",
-    subjects: ["matematika", "fyzika"],
-  },
-  {
-    email: "petr.svoboda@gymnaziumas.cz",
-    name: "Petr Svoboda",
-    grade: "3.B",
-    bio: "Rok jsem byl na výměnném pobytu v USA. Můžeme procvičovat konverzaci, gramatiku nebo slohovky.",
-    availability: "Út a Čt, o velké přestávce nebo po škole",
-    subjects: ["anglictina", "informatika"],
-  },
-  {
-    email: "eliska.dvorakova@gymnaziumas.cz",
-    name: "Eliška Dvořáková",
-    grade: "septima",
-    bio: "Biologická olympiáda – krajské kolo. Ráda pomůžu s biologií a chemií, hlavně s organikou.",
-    availability: "Kdykoli o víkendu online",
-    subjects: ["biologie", "chemie"],
-  },
-];
-
-async function main() {
+async function seedSubjects() {
   for (const [index, [name, slug]] of SUBJECTS.entries()) {
     await prisma.subject.upsert({
       where: { slug },
@@ -60,31 +38,76 @@ async function main() {
     });
   }
   console.log(`Předměty: ${SUBJECTS.length}`);
+}
 
-  if (process.argv.includes("--demo")) {
-    for (const tutor of DEMO_TUTORS) {
-      const subjects = await prisma.subject.findMany({
-        where: { slug: { in: tutor.subjects } },
-      });
-      const data = {
-        name: tutor.name,
-        grade: tutor.grade,
-        bio: tutor.bio,
-        availability: tutor.availability,
-        isTutor: true,
-      };
-      const user = await prisma.user.upsert({
-        where: { email: tutor.email },
-        update: data,
-        create: { email: tutor.email, ...data },
-      });
-      await prisma.tutorSubject.deleteMany({ where: { userId: user.id } });
-      await prisma.tutorSubject.createMany({
-        data: subjects.map((s) => ({ userId: user.id, subjectId: s.id })),
-      });
-    }
-    console.log(`Ukázkoví doučovatelé: ${DEMO_TUTORS.length}`);
+async function seedDemo() {
+  const ids = new Map<string, string>();
+
+  for (const demo of DEMO_USERS) {
+    const data = {
+      name: demo.name,
+      grade: demo.grade,
+      bio: demo.bio,
+      availability: demo.availability ?? "",
+      isLearner: demo.isLearner,
+      isTutor: demo.isTutor,
+    };
+    const user = await prisma.user.upsert({
+      where: { email: demo.email },
+      update: data,
+      create: { email: demo.email, ...data },
+    });
+    ids.set(demo.email, user.id);
+
+    const subjects = await prisma.subject.findMany({ where: { slug: { in: demo.subjects ?? [] } } });
+    await prisma.tutorSubject.deleteMany({ where: { userId: user.id } });
+    await prisma.tutorSubject.createMany({
+      data: subjects.map((s) => ({ userId: user.id, subjectId: s.id })),
+    });
   }
+
+  const now = Date.now();
+  const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000);
+  const beforeEverything = minutesAgo(30 * 24 * 60);
+
+  for (const demo of DEMO_CONVERSATIONS) {
+    const learnerId = ids.get(demo.learner)!;
+    const tutorId = ids.get(demo.tutor)!;
+    const lastMessageAt = minutesAgo(Math.min(...demo.messages.map((m) => m.minutesAgo)));
+
+    // Konverzaci vždy vytvoříme znovu, aby demo začínalo ve stejném stavu.
+    await prisma.conversation.deleteMany({ where: { learnerId, tutorId } });
+    await prisma.conversation.create({
+      data: {
+        learnerId,
+        tutorId,
+        createdAt: minutesAgo(Math.max(...demo.messages.map((m) => m.minutesAgo))),
+        lastMessageAt,
+        learnerLastReadAt: demo.learnerHasRead ? new Date(now) : beforeEverything,
+        tutorLastReadAt: demo.tutorHasRead ? new Date(now) : beforeEverything,
+        messages: {
+          create: demo.messages.map((m) => ({
+            senderId: m.from === "learner" ? learnerId : tutorId,
+            body: m.text,
+            createdAt: minutesAgo(m.minutesAgo),
+          })),
+        },
+      },
+    });
+  }
+
+  console.log(`Ukázkoví uživatelé: ${DEMO_USERS.length}, konverzace: ${DEMO_CONVERSATIONS.length}`);
+}
+
+async function main() {
+  if (process.argv.includes("--reset")) {
+    // Zprávy a předměty doučovatelů se smažou kaskádově spolu s uživateli.
+    const { count } = await prisma.user.deleteMany();
+    console.log(`Smazáno uživatelů: ${count}`);
+  }
+
+  await seedSubjects();
+  if (process.argv.includes("--demo")) await seedDemo();
 }
 
 main()

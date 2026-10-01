@@ -19,23 +19,38 @@ Doučovaný najde doučovatele podle předmětu, prohlédne si jeho profil a dom
 - [NextAuth](https://next-auth.js.org) – přihlášení přes Google
 - [Tailwind CSS](https://tailwindcss.com) – vzhled
 
-## Spuštění
+## Spuštění na vlastním počítači
+
+Potřebuješ jen [Node.js](https://nodejs.org) (verze LTS). Pak v terminálu ve složce projektu:
 
 ```bash
-npm install
-cp .env.example .env      # a doplň hodnoty
-npm run db:migrate        # vytvoří databázi
-npm run db:seed           # nahraje seznam předmětů
-npm run db:demo           # (volitelně) přidá 3 ukázkové doučovatele
-npm run dev
+npm install        # stáhne knihovny (jen poprvé)
+npm run setup      # vytvoří .env, databázi a ukázková data (jen poprvé)
+npm run dev        # spustí aplikaci
 ```
 
-Aplikace poběží na <http://localhost:3000>.
+Otevři <http://localhost:3000>. Aplikaci zastavíš v terminálu klávesami **Ctrl+C**.
+Příště stačí jen `npm run dev`.
 
 ### Přihlášení při vývoji
 
-Bez nastaveného Google účtu lze použít **testovací přihlášení** (`DEV_LOGIN="true"` v `.env`):
-na přihlašovací stránce stačí zadat libovolný e-mail `@gymnaziumas.cz`. V produkci se nikdy nezapne.
+Dokud není nastavené Google přihlášení, použij na přihlašovací stránce
+**ukázkové účty** (jedním kliknutím) nebo si vytvoř vlastní testovací účet s libovolným
+e-mailem `@gymnaziumas.cz`. Tohle přihlášení funguje jen lokálně (`DEV_LOGIN="true"` v `.env`).
+
+### Užitečné příkazy
+
+| Příkaz | Co dělá |
+|---|---|
+| `npm run dev` | spustí aplikaci |
+| `npm run demo:reset` | vrátí ukázková data do výchozího stavu (smaže i testovací účty) |
+| `npm run db:studio` | otevře databázi v prohlížeči – můžeš se podívat do tabulek |
+| `npm run db:migrate` | po změně `prisma/schema.prisma` upraví databázi |
+
+### Dokumentace
+
+- [docs/JAK-TO-FUNGUJE.md](docs/JAK-TO-FUNGUJE.md) – jak je aplikace postavená, průvodce kódem
+- [docs/DEMO.md](docs/DEMO.md) – scénář předvedení na schůzce
 
 ### Google přihlášení
 
