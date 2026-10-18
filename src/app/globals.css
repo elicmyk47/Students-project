@@ -4,6 +4,20 @@
   --font-sans: var(--font-geist-sans);
 }
 
+/* Hlavní barva aplikace (#93CD4D) a její odstíny. Při změně barvy stačí upravit tady. */
+@theme {
+  --color-brand-50: #f4faeb;
+  --color-brand-100: #e6f4d2;
+  --color-brand-200: #cfe9aa;
+  --color-brand-300: #b3dc7d;
+  --color-brand-400: #a2d465;
+  --color-brand-500: #93cd4d;
+  --color-brand-600: #74ad33;
+  --color-brand-700: #5a8728;
+  --color-brand-800: #476a22;
+  --color-brand-900: #3b5820;
+}
+
 body {
-  @apply bg-slate-50 text-slate-900;
+  @apply bg-gray-200 text-slate-900;
 }

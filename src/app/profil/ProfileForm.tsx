@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { LIMITS } from "@/lib/config";
 import { updateProfile, type ProfileState } from "./actions";
@@ -10,7 +11,6 @@ type Props = {
     email: string;
     grade: string;
     bio: string;
-    availability: string;
     isLearner: boolean;
     isTutor: boolean;
     subjectIds: string[];
@@ -20,7 +20,7 @@ type Props = {
 
 const card = "rounded-2xl border border-slate-200 bg-white p-6";
 const input =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function ProfileForm({ user, subjects }: Props) {
   const [state, formAction, pending] = useActionState<ProfileState, FormData>(updateProfile, {});
@@ -97,29 +97,32 @@ export function ProfileForm({ user, subjects }: Props) {
                   defaultChecked={user.subjectIds.includes(subject.id)}
                   className="peer sr-only"
                 />
-                <span className="block rounded-full border border-slate-300 px-3 py-1.5 text-sm transition peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-300">
+                <span className="block rounded-full border border-slate-300 px-3 py-1.5 text-sm transition peer-checked:border-brand-500 peer-checked:bg-brand-500 peer-checked:font-medium peer-checked:text-slate-900 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
                   {subject.name}
                 </span>
               </label>
             ))}
           </div>
         </div>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Kdy mám čas</span>
-          <input
-            name="availability"
-            defaultValue={user.availability}
-            maxLength={LIMITS.availability}
-            placeholder="např. Po a St po 14:00, o víkendu online"
-            className={input}
-          />
-        </label>
+      </section>
+
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+        <div>
+          <h2 className="font-semibold">Kdy mám čas</h2>
+          <p className="mt-1 text-sm text-slate-500">Volné časy si nastavíš v kalendáři.</p>
+        </div>
+        <Link
+          href="/kalendar/dostupnost"
+          className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+        >
+          Nastavit dostupné termíny
+        </Link>
       </section>
 
       <div className="flex items-center gap-4">
         <button
           disabled={pending}
-          className="rounded-xl bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-60"
         >
           {pending ? "Ukládám…" : "Uložit profil"}
         </button>
@@ -146,7 +149,7 @@ function RoleOption(props: {
         onChange={(e) => props.onChange?.(e.target.checked)}
         className="peer sr-only"
       />
-      <div className="h-full rounded-xl border-2 border-slate-200 p-4 transition peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-300">
+      <div className="h-full rounded-xl border-2 border-slate-200 p-4 transition peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
         <div className="font-medium">{props.title}</div>
         <div className="mt-1 text-sm text-slate-500">{props.text}</div>
       </div>

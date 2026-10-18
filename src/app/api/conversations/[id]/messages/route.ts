@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { LIMITS } from "@/lib/config";
-import { getConversationFor, markRead } from "@/lib/conversations";
+import { getConversationFor, markRead, postMessage } from "@/lib/conversations";
 import { db } from "@/lib/db";
+import { lessonSelect, toLessonDTO } from "@/lib/lessons";
 import { getCurrentUser } from "@/lib/session";
 
 type Context = { params: Promise<{ id: string }> };
@@ -32,7 +33,14 @@ export async function GET(request: Request, context: Context) {
   });
   if (messages.length > 0) await markRead(auth.conversation, auth.user.id);
 
-  return NextResponse.json({ messages });
+  // Stav doučování (potvrzeno, odmítnuto…) se může změnit i u starších zpráv,
+  // proto posíláme vždy všechna doučování v konverzaci.
+  const lessons = await db.lesson.findMany({
+    where: { conversationId: auth.conversation.id },
+    select: lessonSelect,
+  });
+
+  return NextResponse.json({ messages, lessons: lessons.map(toLessonDTO) });
 }
 
 export async function POST(request: Request, context: Context) {
@@ -45,17 +53,6 @@ export async function POST(request: Request, context: Context) {
     return NextResponse.json({ error: "Neplatná zpráva" }, { status: 400 });
   }
 
-  const now = new Date();
-  const readField = auth.conversation.learnerId === auth.user.id ? "learnerLastReadAt" : "tutorLastReadAt";
-  const [message] = await db.$transaction([
-    db.message.create({
-      data: { conversationId: auth.conversation.id, senderId: auth.user.id, body, createdAt: now },
-    }),
-    db.conversation.update({
-      where: { id: auth.conversation.id },
-      data: { lastMessageAt: now, [readField]: now },
-    }),
-  ]);
-
+  const message = await postMessage(auth.conversation, auth.user.id, body);
   return NextResponse.json({ message }, { status: 201 });
 }

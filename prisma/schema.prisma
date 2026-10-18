@@ -12,23 +12,36 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String
-  image        String?
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  image     String?
   // Role: uživatel může být doučovaný, doučovatel, nebo obojí.
-  isLearner    Boolean  @default(false)
-  isTutor      Boolean  @default(false)
-  grade        String? // třída, např. "3.A"
-  bio          String   @default("")
-  availability String   @default("") // volný text, např. "Po a St odpoledne"
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isLearner Boolean  @default(false)
+  isTutor   Boolean  @default(false)
+  grade     String? // třída, např. "3.A"
+  bio       String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  subjects             TutorSubject[]
-  conversationsAsLearner Conversation[] @relation("LearnerConversations")
-  conversationsAsTutor   Conversation[] @relation("TutorConversations")
-  messages             Message[]
+  subjects               TutorSubject[]
+  conversationsAsLearner Conversation[]     @relation("LearnerConversations")
+  conversationsAsTutor   Conversation[]     @relation("TutorConversations")
+  messages               Message[]
+  availability           AvailabilitySlot[]
+  proposedLessons        Lesson[]
+}
+
+// Pravidelný volný čas v týdnu, např. pondělí 14:00–16:00 (český čas).
+model AvailabilitySlot {
+  id          String @id @default(cuid())
+  userId      String
+  weekday     Int // 1 = pondělí … 7 = neděle
+  startMinute Int // minuty od půlnoci, 14:00 = 840
+  endMinute   Int
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Subject {
@@ -37,7 +50,8 @@ model Subject {
   slug  String @unique
   order Int    @default(0)
 
-  tutors TutorSubject[]
+  tutors  TutorSubject[]
+  lessons Lesson[]
 }
 
 model TutorSubject {
@@ -52,17 +66,18 @@ model TutorSubject {
 
 // Jedna konverzace na dvojici doučovaný–doučovatel.
 model Conversation {
-  id               String    @id @default(cuid())
-  learnerId        String
-  tutorId          String
-  learner          User      @relation("LearnerConversations", fields: [learnerId], references: [id], onDelete: Cascade)
-  tutor            User      @relation("TutorConversations", fields: [tutorId], references: [id], onDelete: Cascade)
+  id                String   @id @default(cuid())
+  learnerId         String
+  tutorId           String
+  learner           User     @relation("LearnerConversations", fields: [learnerId], references: [id], onDelete: Cascade)
+  tutor             User     @relation("TutorConversations", fields: [tutorId], references: [id], onDelete: Cascade)
   learnerLastReadAt DateTime @default(now())
   tutorLastReadAt   DateTime @default(now())
-  lastMessageAt    DateTime  @default(now())
-  createdAt        DateTime  @default(now())
+  lastMessageAt     DateTime @default(now())
+  createdAt         DateTime @default(now())
 
   messages Message[]
+  lessons  Lesson[]
 
   @@unique([learnerId, tutorId])
   @@index([tutorId])
@@ -73,9 +88,34 @@ model Message {
   conversationId String
   senderId       String
   body           String
+  // Zpráva s návrhem doučování se v chatu zobrazí jako karta.
+  lessonId       String?
   createdAt      DateTime     @default(now())
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  lesson         Lesson?      @relation(fields: [lessonId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt])
+}
+
+// Domluvené (nebo navržené) doučování.
+model Lesson {
+  id             String       @id @default(cuid())
+  conversationId String
+  proposerId     String
+  subjectId      String
+  startsAt       DateTime
+  endsAt         DateTime
+  topic          String // co přesně chce doučovaný probrat
+  place          String       @default("")
+  status         String       @default("PROPOSED") // PROPOSED | ACCEPTED | DECLINED | CANCELLED
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  proposer       User         @relation(fields: [proposerId], references: [id], onDelete: Cascade)
+  subject        Subject      @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  messages       Message[]
+
+  @@index([conversationId])
+  @@index([startsAt])
 }

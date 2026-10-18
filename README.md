@@ -11,6 +11,10 @@ Doučovaný najde doučovatele podle předmětu, prohlédne si jeho profil a dom
 - **Hledání** – filtr podle předmětu a vyhledávání podle jména/předmětu (bez ohledu na diakritiku).
 - **Chat** – jedna konverzace na dvojici doučovaný–doučovatel, nepřečtené zprávy v menu,
   nové zprávy se načítají automaticky.
+- **Dostupné termíny** – každý si nastaví, kdy má během týdne čas.
+- **Návrh doučování v chatu** – aplikace nabídne časy, kdy mají oba volno; jedním klikem
+  se vyplní návrh (předmět, datum, čas, téma, místo), druhá strana ho potvrdí nebo odmítne.
+- **Můj kalendář** – nejbližší doučování, týdenní přehled a návrhy čekající na odpověď.
 
 ## Technologie
 
@@ -80,8 +84,8 @@ src/
 
 ## Možná rozšíření
 
-- Strukturovaná dostupnost (kalendář po dnech a hodinách)
-- Rezervace termínů doučování přímo v aplikaci
+- Připomínky doučování (e-mail den předem)
+- Výjimky v dostupnosti (např. „tento čtvrtek nemůžu“)
 - Hodnocení doučovatelů
 - E-mailová upozornění na nové zprávy
 - Chat v reálném čase přes WebSockety (teď se nové zprávy načítají každé 4 s)

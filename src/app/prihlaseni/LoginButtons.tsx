@@ -28,7 +28,7 @@ export function DemoLoginButtons() {
         <button
           key={account.email}
           onClick={() => signIn("dev", { email: account.email, callbackUrl: "/" })}
-          className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-indigo-300 hover:bg-indigo-50"
+          className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm hover:border-brand-300 hover:bg-brand-50"
         >
           <span className="font-medium">{account.label}</span>
           <span className="text-xs text-slate-500">{account.role}</span>

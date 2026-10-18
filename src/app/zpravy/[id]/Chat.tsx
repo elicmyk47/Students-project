@@ -1,10 +1,25 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LIMITS } from "@/lib/config";
+import type { LessonDTO } from "@/lib/lessons";
+import type { FreeTime } from "@/lib/schedule";
 import { dayFormat, dayKey, timeFormat } from "@/lib/text";
+import { LessonCard } from "./LessonCard";
+import { ProposeLesson } from "./ProposeLesson";
 
-export type ChatMessage = { id: string; senderId: string; body: string; createdAt: string };
+export type ChatMessage = {
+  id: string;
+  senderId: string;
+  body: string;
+  createdAt: string;
+  lessonId?: string | null;
+};
+
+function byId(lessons: LessonDTO[]) {
+  return Object.fromEntries(lessons.map((l) => [l.id, l]));
+}
 
 // Jednoduchá varianta: nové zprávy se načítají každých pár sekund.
 // Později lze nahradit WebSockety bez změny zbytku aplikace.
@@ -14,9 +29,17 @@ export function Chat(props: {
   conversationId: string;
   currentUserId: string;
   initialMessages: ChatMessage[];
+  initialLessons: LessonDTO[];
+  subjects: { id: string; name: string }[];
+  freeTimes: FreeTime[];
   hint: string;
 }) {
+  const router = useRouter();
   const [messages, setMessages] = useState(props.initialMessages);
+  const [lessons, setLessons] = useState(() => byId(props.initialLessons));
+  const [proposing, setProposing] = useState(false);
+  // Aktuální čas pro karty doučování (co už proběhlo); obnovuje se s každým načtením zpráv.
+  const [now, setNow] = useState(() => Date.now());
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +61,11 @@ export function Chat(props: {
     const timer = setInterval(async () => {
       const query = lastCreatedAt ? `?after=${encodeURIComponent(lastCreatedAt)}` : "";
       const response = await fetch(url + query).catch(() => null);
-      if (response?.ok) addMessages((await response.json()).messages);
+      setNow(Date.now());
+      if (!response?.ok) return;
+      const data = await response.json();
+      addMessages(data.messages);
+      setLessons(byId(data.lessons));
     }, POLL_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [url, lastCreatedAt, addMessages]);
@@ -46,6 +73,14 @@ export function Chat(props: {
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
+
+  // Po vytvoření nebo změně doučování: uložit stav, přidat zprávu a přepočítat
+  // společný volný čas (router.refresh načte stránku znovu ze serveru).
+  function lessonChanged(lesson: LessonDTO, message: ChatMessage) {
+    setLessons((current) => ({ ...current, [lesson.id]: lesson }));
+    addMessages([message]);
+    router.refresh();
+  }
 
   async function send() {
     const body = draft.trim();
@@ -75,28 +110,46 @@ export function Chat(props: {
           const date = new Date(message.createdAt);
           const previous = messages[i - 1];
           const newDay = !previous || dayKey(new Date(previous.createdAt)) !== dayKey(date);
+          const lesson = message.lessonId ? lessons[message.lessonId] : undefined;
           return (
             <div key={message.id}>
               {newDay && (
                 <div className="py-2 text-center text-xs font-medium text-slate-400">{dayFormat.format(date)}</div>
               )}
               <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                <div
-                  className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                    mine ? "rounded-br-sm bg-indigo-600 text-white" : "rounded-bl-sm border border-slate-200 bg-white"
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                  <p className={`mt-0.5 text-right text-[11px] ${mine ? "text-indigo-200" : "text-slate-400"}`}>
-                    {timeFormat.format(date)}
-                  </p>
-                </div>
+                {lesson ? (
+                  <LessonCard lesson={lesson} currentUserId={props.currentUserId} now={now} onChanged={lessonChanged} />
+                ) : (
+                  <div
+                    className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                      mine ? "rounded-br-sm bg-brand-500 text-slate-900" : "rounded-bl-sm border border-slate-200 bg-white"
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap break-words">{message.body}</p>
+                    <p className={`mt-0.5 text-right text-[11px] ${mine ? "text-slate-700" : "text-slate-400"}`}>
+                      {timeFormat.format(date)}
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
         <div ref={bottomRef} />
       </div>
+
+      {proposing && (
+        <ProposeLesson
+          conversationId={props.conversationId}
+          subjects={props.subjects}
+          freeTimes={props.freeTimes}
+          onClose={() => setProposing(false)}
+          onCreated={(lesson, message) => {
+            lessonChanged(lesson, message);
+            setProposing(false);
+          }}
+        />
+      )}
 
       <form
         className="border-t border-slate-200 p-3"
@@ -107,6 +160,17 @@ export function Chat(props: {
       >
         {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
         <div className="flex items-end gap-2">
+          <button
+            type="button"
+            onClick={() => setProposing((p) => !p)}
+            title="Navrhnout doučování"
+            aria-label="Navrhnout doučování"
+            className={`rounded-xl border px-3 py-2.5 transition ${
+              proposing ? "border-brand-500 bg-brand-100" : "border-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            📅
+          </button>
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -119,11 +183,11 @@ export function Chat(props: {
             maxLength={LIMITS.message}
             rows={1}
             placeholder="Napiš zprávu…"
-            className="max-h-32 flex-1 resize-none rounded-xl border border-slate-300 px-4 py-2.5 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            className="max-h-32 flex-1 resize-none rounded-xl border border-slate-300 px-4 py-2.5 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
           <button
             disabled={sending || !draft.trim()}
-            className="rounded-xl bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-50"
           >
             Odeslat
           </button>

@@ -1,0 +1,105 @@
+// Vytváření a změny stavu doučování (jen na serveru).
+import type { Conversation, User } from "@prisma/client";
+import { getConversationFor, postMessage } from "@/lib/conversations";
+import { db } from "@/lib/db";
+import {
+  LESSON_DURATIONS,
+  LESSON_LIMITS,
+  LESSON_STATUS,
+  describeLesson,
+  lessonSelect,
+  toLessonDTO,
+} from "@/lib/lessons";
+import { parseDateKey, pragueToDate, timeToMinutes } from "@/lib/time";
+
+type Result = { error: string } | { lesson: ReturnType<typeof toLessonDTO>; message: unknown };
+
+/** Předměty, ze kterých lze v konverzaci vybírat: předměty doučovatele, jinak všechny. */
+export async function subjectsForConversation(conversation: Conversation) {
+  const tutorSubjects = await db.subject.findMany({
+    where: { tutors: { some: { userId: conversation.tutorId } } },
+    orderBy: { order: "asc" },
+    select: { id: true, name: true },
+  });
+  if (tutorSubjects.length > 0) return tutorSubjects;
+  return db.subject.findMany({ orderBy: { order: "asc" }, select: { id: true, name: true } });
+}
+
+export type ProposeInput = {
+  subjectId?: unknown;
+  date?: unknown;
+  time?: unknown;
+  duration?: unknown;
+  topic?: unknown;
+  place?: unknown;
+};
+
+export async function proposeLesson(user: User, conversation: Conversation, input: ProposeInput): Promise<Result> {
+  const date = parseDateKey(String(input.date ?? ""));
+  const minutes = timeToMinutes(String(input.time ?? ""));
+  const duration = Number(input.duration);
+  const topic = String(input.topic ?? "").trim();
+  const place = String(input.place ?? "").trim();
+
+  if (!date || minutes === null) return { error: "Vyber datum a čas." };
+  if (!LESSON_DURATIONS.includes(duration)) return { error: "Neplatná délka doučování." };
+  if (topic.length < 3) return { error: "Napiš, co přesně chceš probrat." };
+  if (topic.length > LESSON_LIMITS.topic) return { error: "Popis je moc dlouhý." };
+  if (place.length > LESSON_LIMITS.place) return { error: "Místo je moc dlouhé." };
+
+  const subjects = await subjectsForConversation(conversation);
+  const subject = subjects.find((s) => s.id === input.subjectId);
+  if (!subject) return { error: "Vyber předmět." };
+
+  const startsAt = pragueToDate(date, minutes);
+  const endsAt = new Date(startsAt.getTime() + duration * 60_000);
+  if (startsAt.getTime() <= Date.now()) return { error: "Termín musí být v budoucnosti." };
+
+  const lesson = await db.lesson.create({
+    data: {
+      conversationId: conversation.id,
+      proposerId: user.id,
+      subjectId: subject.id,
+      startsAt,
+      endsAt,
+      topic,
+      place,
+    },
+    select: lessonSelect,
+  });
+  const message = await postMessage(conversation, user.id, `📅 Návrh doučování: ${describeLesson(lesson)}`, lesson.id);
+  return { lesson: toLessonDTO(lesson), message };
+}
+
+export type LessonAction = "accept" | "decline" | "cancel";
+
+export async function changeLessonStatus(user: User, lessonId: string, action: unknown): Promise<Result> {
+  const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: lessonSelect });
+  const conversation = lesson && (await getConversationFor(lesson.conversationId, user.id));
+  if (!lesson || !conversation) return { error: "Nenalezeno" };
+
+  const isProposer = lesson.proposerId === user.id;
+  const isFuture = lesson.startsAt.getTime() > Date.now();
+  let status: string;
+  let text: string;
+
+  if (action === "accept" && lesson.status === LESSON_STATUS.proposed && !isProposer && isFuture) {
+    status = LESSON_STATUS.accepted;
+    text = "✅ Doučování potvrzeno";
+  } else if (action === "decline" && lesson.status === LESSON_STATUS.proposed && !isProposer) {
+    status = LESSON_STATUS.declined;
+    text = "❌ Návrh doučování odmítnut";
+  } else if (action === "cancel" && lesson.status === LESSON_STATUS.proposed && isProposer) {
+    status = LESSON_STATUS.cancelled;
+    text = "↩️ Návrh doučování stažen";
+  } else if (action === "cancel" && lesson.status === LESSON_STATUS.accepted && isFuture) {
+    status = LESSON_STATUS.cancelled;
+    text = "🚫 Doučování zrušeno";
+  } else {
+    return { error: "Tuhle akci teď nejde provést." };
+  }
+
+  const updated = await db.lesson.update({ where: { id: lesson.id }, data: { status }, select: lessonSelect });
+  const message = await postMessage(conversation, user.id, `${text}: ${describeLesson(updated)}`);
+  return { lesson: toLessonDTO(updated), message };
+}

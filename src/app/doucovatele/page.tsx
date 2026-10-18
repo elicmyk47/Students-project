@@ -43,10 +43,10 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
           name="q"
           defaultValue={query}
           placeholder="Hledat podle jména nebo předmětu…"
-          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         {subjectSlug && <input type="hidden" name="predmet" value={subjectSlug} />}
-        <button className="rounded-xl bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700">
+        <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600">
           Hledat
         </button>
       </form>
@@ -68,7 +68,7 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
             <li key={tutor.id}>
               <Link
                 href={`/doucovatele/${tutor.id}`}
-                className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-indigo-300 hover:shadow-sm"
+                className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-brand-300 hover:shadow-sm"
               >
                 <div className="flex items-center gap-3">
                   <Avatar name={tutor.name} />
@@ -106,8 +106,8 @@ function FilterChip({ href, active, label }: { href: string; active: boolean; la
       href={href}
       className={`rounded-full border px-3 py-1.5 text-sm transition ${
         active
-          ? "border-indigo-600 bg-indigo-600 text-white"
-          : "border-slate-300 bg-white text-slate-700 hover:border-indigo-300"
+          ? "border-brand-600 bg-brand-500 text-slate-900"
+          : "border-slate-300 bg-white text-slate-700 hover:border-brand-300"
       }`}
     >
       {label}

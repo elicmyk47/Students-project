@@ -20,7 +20,6 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const name = text(formData, "name");
   const grade = text(formData, "grade");
   const bio = text(formData, "bio");
-  const availability = text(formData, "availability");
   const isLearner = formData.get("isLearner") === "on";
   const isTutor = formData.get("isTutor") === "on";
   const subjectIds = formData.getAll("subjects").map(String);
@@ -29,8 +28,6 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (name.length > LIMITS.name) return { error: "Jméno je moc dlouhé." };
   if (grade.length > LIMITS.grade) return { error: "Třída je moc dlouhá." };
   if (bio.length > LIMITS.bio) return { error: `Text o sobě může mít nejvýš ${LIMITS.bio} znaků.` };
-  if (availability.length > LIMITS.availability)
-    return { error: `Dostupnost může mít nejvýš ${LIMITS.availability} znaků.` };
   if (!isLearner && !isTutor) return { error: "Vyber alespoň jednu roli." };
   if (isTutor && subjectIds.length === 0)
     return { error: "Jako doučovatel vyber alespoň jeden předmět." };
@@ -45,7 +42,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   await db.$transaction([
     db.user.update({
       where: { id: user.id },
-      data: { name, grade: grade || null, bio, availability, isLearner, isTutor },
+      data: { name, grade: grade || null, bio, isLearner, isTutor },
     }),
     db.tutorSubject.deleteMany({ where: { userId: user.id } }),
     db.tutorSubject.createMany({

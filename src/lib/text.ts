@@ -33,3 +33,11 @@ export function dayKey(date: Date) {
 export function formatShortTime(date: Date) {
   return dayKey(date) === dayKey(new Date()) ? timeFormat.format(date) : dateFormat.format(date);
 }
+
+/** "st 21. 10." */
+export const shortDayFormat = new Intl.DateTimeFormat("cs-CZ", {
+  weekday: "short",
+  day: "numeric",
+  month: "numeric",
+  timeZone,
+});

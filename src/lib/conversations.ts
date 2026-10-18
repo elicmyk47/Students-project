@@ -51,3 +51,24 @@ export async function countUnread(userId: string) {
   const conversations = await listConversations(userId);
   return conversations.filter((c) => c.unread).length;
 }
+
+/** Uloží zprávu do konverzace a označí ji odesílateli jako přečtenou. */
+export async function postMessage(
+  conversation: Conversation,
+  senderId: string,
+  body: string,
+  lessonId: string | null = null,
+) {
+  const now = new Date();
+  const readField = conversation.learnerId === senderId ? "learnerLastReadAt" : "tutorLastReadAt";
+  const [message] = await db.$transaction([
+    db.message.create({
+      data: { conversationId: conversation.id, senderId, body, lessonId, createdAt: now },
+    }),
+    db.conversation.update({
+      where: { id: conversation.id },
+      data: { lastMessageAt: now, [readField]: now },
+    }),
+  ]);
+  return message;
+}

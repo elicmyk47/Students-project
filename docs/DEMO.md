@@ -1,4 +1,4 @@
-# Předvedení aplikace (cca 5 minut)
+# Předvedení aplikace (cca 7 minut)
 
 ## Před schůzkou
 
@@ -18,19 +18,32 @@
 - Do hledání napiš `novakova` (bez diakritiky) → najde Janu Novákovou.
 
 **3. Profil doučovatele**
-- Otevři Janu: jméno, třída, předměty, text o sobě, kdy má čas.
+- Otevři Janu: jméno, třída, předměty, text o sobě a **kdy má čas** (podle dnů v týdnu).
 
-**4. Chat**
+**4. Chat a návrh doučování**
 - V menu svítí **Zprávy 1** – Jana odpověděla.
-- Otevři konverzaci: Adam se představil, popsal problém a domluvili si termín
-  (středa 14:15 v knihovně).
+- Otevři konverzaci: Adam se představil a popsal problém. Jana mu poslala
+  **návrh doučování** (karta: předmět, datum, čas, téma, místo).
+- Klikni **Potvrdit** → karta zezelená a v chatu se objeví potvrzení.
 
-**5. Chat živě (dvě okna)**
+**5. Navrhnout termín jedním klikem**
+- Klikni na tlačítko **📅** vedle pole pro zprávu.
+- Aplikace ukáže, **kdy mají oba volno** (spočítá to z dostupných termínů obou
+  a vynechá časy, kdy už mají jiné doučování).
+- Klikni na nabídnutý čas → vyplní se datum a začátek. Napiš, co chceš probrat,
+  a pošli návrh.
+
+**6. Kalendář**
+- **Kalendář** v menu: nejbližší doučování a týdenní přehled s volnými časy.
+- Záložka **Dostupné termíny**: tady si každý nastaví, kdy má během týdne čas.
+
+**7. Dvě okna naživo**
 - V anonymním okně se přihlas jako **Jana Nováková (doučovatelka)**.
-- Jana vidí novou zprávu od Kláry z primy i konverzaci s Adamem.
-- Jana napíše Adamovi zprávu → během pár sekund se objeví v Adamově okně.
+- V menu má **Kalendář 2** – v kalendáři vidí návrhy, které čekají na její odpověď
+  (od Adama a od Kláry z primy).
+- Jana v chatu návrh potvrdí nebo odmítne → během pár sekund se to ukáže v Adamově okně.
 
-**6. Role a profil** – `/profil`
+**8. Role a profil** – `/profil`
 - Ukaž, že si uživatel může roli kdykoli změnit, a doučovatel si vybírá předměty
   ze seznamu.
 - Přihlas se jako **Kateřina Veselá** – má obě role (doučuje španělštinu, sama hledá
@@ -42,6 +55,6 @@ Aplikace je postavená tak, aby šla dál rozšiřovat. Nápady na další měs�
 
 - přihlášení přes skutečné školní Google účty (je připravené, chybí jen nastavit klíče u Googlu),
 - nasazení na internet, aby ji mohli používat ostatní studenti,
-- kalendář dostupnosti a rezervace termínů,
+- připomínky doučování (e-mail den předem),
 - hodnocení doučovatelů,
 - upozornění e-mailem na novou zprávu.

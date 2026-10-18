@@ -15,7 +15,7 @@ export default async function MessagesPage() {
       {conversations.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
           Zatím tu nic není.{" "}
-          <Link href="/doucovatele" className="font-medium text-indigo-600 hover:underline">
+          <Link href="/doucovatele" className="font-medium text-brand-800 hover:underline">
             Najdi doučovatele
           </Link>{" "}
           a napiš mu.
@@ -42,7 +42,7 @@ export default async function MessagesPage() {
                 {c.lastMessage && (
                   <span className="shrink-0 text-xs text-slate-400">{formatShortTime(c.lastMessage.createdAt)}</span>
                 )}
-                {c.unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-indigo-600" />}
+                {c.unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" />}
               </Link>
             </li>
           ))}

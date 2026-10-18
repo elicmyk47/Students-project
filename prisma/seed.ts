@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { DEMO_CONVERSATIONS, DEMO_USERS } from "../src/lib/demo-data";
+import { LESSON_STATUS, describeLesson } from "../src/lib/lessons";
+import { nextOccurrence, timeToMinutes } from "../src/lib/time";
 
 // Použití:
 //   npx prisma db seed                       jen seznam předmětů
@@ -49,7 +51,6 @@ async function seedDemo() {
       name: demo.name,
       grade: demo.grade,
       bio: demo.bio,
-      availability: demo.availability ?? "",
       isLearner: demo.isLearner,
       isTutor: demo.isTutor,
     };
@@ -65,8 +66,19 @@ async function seedDemo() {
     await prisma.tutorSubject.createMany({
       data: subjects.map((s) => ({ userId: user.id, subjectId: s.id })),
     });
+
+    await prisma.availabilitySlot.deleteMany({ where: { userId: user.id } });
+    await prisma.availabilitySlot.createMany({
+      data: demo.free.map(([weekday, from, to]) => ({
+        userId: user.id,
+        weekday,
+        startMinute: timeToMinutes(from)!,
+        endMinute: timeToMinutes(to)!,
+      })),
+    });
   }
 
+  const subjectIds = new Map((await prisma.subject.findMany()).map((s) => [s.slug, s.id]));
   const now = Date.now();
   const minutesAgo = (minutes: number) => new Date(now - minutes * 60_000);
   const beforeEverything = minutesAgo(30 * 24 * 60);
@@ -78,7 +90,7 @@ async function seedDemo() {
 
     // Konverzaci vždy vytvoříme znovu, aby demo začínalo ve stejném stavu.
     await prisma.conversation.deleteMany({ where: { learnerId, tutorId } });
-    await prisma.conversation.create({
+    const conversation = await prisma.conversation.create({
       data: {
         learnerId,
         tutorId,
@@ -86,15 +98,44 @@ async function seedDemo() {
         lastMessageAt,
         learnerLastReadAt: demo.learnerHasRead ? new Date(now) : beforeEverything,
         tutorLastReadAt: demo.tutorHasRead ? new Date(now) : beforeEverything,
-        messages: {
-          create: demo.messages.map((m) => ({
-            senderId: m.from === "learner" ? learnerId : tutorId,
-            body: m.text,
-            createdAt: minutesAgo(m.minutesAgo),
-          })),
-        },
       },
     });
+
+    let lastLesson: { id: string; subject: { name: string }; startsAt: Date; endsAt: Date } | null = null;
+    for (const m of demo.messages) {
+      const senderId = m.from === "learner" ? learnerId : tutorId;
+      const createdAt = minutesAgo(m.minutesAgo);
+
+      if ("lesson" in m) {
+        const startsAt = nextOccurrence(m.lesson.weekday, timeToMinutes(m.lesson.time)!);
+        lastLesson = await prisma.lesson.create({
+          data: {
+            conversationId: conversation.id,
+            proposerId: senderId,
+            subjectId: subjectIds.get(m.lesson.subject)!,
+            startsAt,
+            endsAt: new Date(startsAt.getTime() + m.lesson.duration * 60_000),
+            topic: m.lesson.topic,
+            place: m.lesson.place,
+            status: m.lesson.accepted ? LESSON_STATUS.accepted : LESSON_STATUS.proposed,
+            createdAt,
+          },
+          select: { id: true, subject: { select: { name: true } }, startsAt: true, endsAt: true },
+        });
+        await prisma.message.create({
+          data: {
+            conversationId: conversation.id,
+            senderId,
+            body: `📅 Návrh doučování: ${describeLesson(lastLesson)}`,
+            lessonId: lastLesson.id,
+            createdAt,
+          },
+        });
+      } else {
+        const body = "confirmsLesson" in m ? `✅ Doučování potvrzeno: ${describeLesson(lastLesson!)}` : m.text;
+        await prisma.message.create({ data: { conversationId: conversation.id, senderId, body, createdAt } });
+      }
+    }
   }
 
   console.log(`Ukázkoví uživatelé: ${DEMO_USERS.length}, konverzace: ${DEMO_CONVERSATIONS.length}`);

@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { SubjectTag } from "@/components/SubjectTag";
 import { db } from "@/lib/db";
+import { getWeeklyAvailability } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
+import { WEEKDAYS_LONG, minutesToTime } from "@/lib/time";
 import { startConversation } from "@/app/zpravy/actions";
 
 export default async function TutorProfilePage({ params }: PageProps<"/doucovatele/[id]">) {
@@ -16,6 +18,7 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
   if (!tutor || !tutor.isTutor) notFound();
 
   const isMe = tutor.id === user.id;
+  const availability = await getWeeklyAvailability(tutor.id);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -36,7 +39,7 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
             </Link>
           ) : (
             <form action={startConversation.bind(null, tutor.id)}>
-              <button className="rounded-xl bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-700">
+              <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600">
                 Napsat zprávu
               </button>
             </form>
@@ -57,9 +60,18 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
           </Section>
         )}
 
-        {tutor.availability && (
+        {availability.size > 0 && (
           <Section title="Kdy má čas">
-            <p className="text-slate-700">{tutor.availability}</p>
+            <ul className="space-y-1 text-slate-700">
+              {[...availability].map(([weekday, ranges]) => (
+                <li key={weekday} className="flex gap-3">
+                  <span className="w-20 font-medium">{WEEKDAYS_LONG[weekday - 1]}</span>
+                  <span>
+                    {ranges.map((r) => `${minutesToTime(r.startMinute)}–${minutesToTime(r.endMinute)}`).join(", ")}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </Section>
         )}
       </div>

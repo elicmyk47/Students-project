@@ -31,7 +31,9 @@ V Next.js určuje adresu stránky složka v `src/app/`:
 | `src/app/doucovatele/page.tsx` | `/doucovatele` | seznam a hledání doučovatelů |
 | `src/app/doucovatele/[id]/page.tsx` | `/doucovatele/abc123` | profil jednoho doučovatele |
 | `src/app/zpravy/page.tsx` | `/zpravy` | seznam konverzací |
-| `src/app/zpravy/[id]/page.tsx` | `/zpravy/xyz789` | jeden chat |
+| `src/app/zpravy/[id]/page.tsx` | `/zpravy/xyz789` | jeden chat (včetně návrhů doučování) |
+| `src/app/kalendar/page.tsx` | `/kalendar` | můj kalendář – nejbližší doučování a týdenní přehled |
+| `src/app/kalendar/dostupnost/page.tsx` | `/kalendar/dostupnost` | nastavení volných časů |
 | `src/app/layout.tsx` | (všude) | společný rámec – hlavička s menu |
 
 `[id]` v názvu složky znamená proměnnou část adresy.
@@ -48,11 +50,13 @@ V Next.js určuje adresu stránky složka v `src/app/`:
 
 | Tabulka | Co obsahuje |
 |---|---|
-| `User` | uživatel: e-mail, jméno, třída, text o sobě, dostupnost, role `isLearner` / `isTutor` |
+| `User` | uživatel: e-mail, jméno, třída, text o sobě, role `isLearner` / `isTutor` |
 | `Subject` | seznam předmětů (naplní se v `prisma/seed.ts`) |
 | `TutorSubject` | které předměty doučovatel učí (vazba mezi `User` a `Subject`) |
 | `Conversation` | konverzace mezi doučovaným a doučovatelem + kdy ji kdo naposled četl |
-| `Message` | jedna zpráva: kdo, kdy, text |
+| `Message` | jedna zpráva: kdo, kdy, text (případně odkaz na návrh doučování) |
+| `AvailabilitySlot` | pravidelný volný čas: den v týdnu + od–do (v minutách od půlnoci) |
+| `Lesson` | doučování: předmět, začátek, konec, téma, místo, stav (`PROPOSED` navržené, `ACCEPTED` potvrzené, `DECLINED` odmítnuté, `CANCELLED` zrušené) |
 
 Když schéma změníš, spusť `npm run db:migrate` – Prisma vytvoří migraci (SQL soubor
 v `prisma/migrations/`) a upraví databázi. Data si můžeš prohlédnout v
@@ -87,6 +91,21 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
 - **Bezpečnost:** server vždy ověří, že se ptá jeden z účastníků konverzace. Kdokoli jiný
   dostane chybu 404.
 
+### 4. Kalendář a návrh doučování
+
+- **Dostupné termíny** (`src/app/kalendar/dostupnost/`): každý si zadá, kdy má během týdne
+  čas. Ukládá se do tabulky `AvailabilitySlot`.
+- **Společný volný čas** (`getCommonFreeTimes` v `src/lib/schedule.ts`): pro každý den
+  příštích dvou týdnů vezme volné časy obou, najde průnik a odečte časy, kdy už má
+  některý z nich jiné doučování. Výsledek se v chatu ukáže jako tlačítka.
+- **Návrh** (`ProposeLesson.tsx` → `POST /api/conversations/{id}/lessons`): vytvoří záznam
+  v `Lesson` se stavem `PROPOSED` a zprávu, která se v chatu zobrazí jako karta (`LessonCard.tsx`).
+- **Potvrzení / odmítnutí / zrušení** (`PATCH /api/lessons/{id}`): změní stav a pošle do chatu
+  krátkou zprávu, takže druhá strana dostane upozornění. Pravidla, kdo co smí, jsou
+  v `src/lib/lesson-actions.ts` (např. potvrdit může jen ten, kdo návrh nedostal od sebe).
+- **Čas:** vše se zadává v českém čase; v databázi je okamžik v UTC. Převody jsou
+  v `src/lib/time.ts` (počítá i s letním časem).
+
 ## Kam sáhnout, když chceš…
 
 | …změnit | soubor |
@@ -97,3 +116,5 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
 | hlavičku a menu | `src/components/Header.tsx`, `NavLinks.tsx` |
 | povolenou e-mailovou doménu | `.env` → `SCHOOL_EMAIL_DOMAIN` |
 | délky textů (bio, zprávy) | `src/lib/config.ts` → `LIMITS` |
+| hlavní barvu aplikace | `src/app/globals.css` → `--color-brand-…` |
+| nabízené délky doučování | `src/lib/lessons.ts` → `LESSON_DURATIONS` |

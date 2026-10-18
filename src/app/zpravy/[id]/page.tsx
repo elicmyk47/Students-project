@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { getConversationFor, markRead } from "@/lib/conversations";
 import { db } from "@/lib/db";
+import { subjectsForConversation } from "@/lib/lesson-actions";
+import { lessonSelect, toLessonDTO } from "@/lib/lessons";
+import { getCommonFreeTimes } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { Chat } from "./Chat";
 
@@ -13,15 +16,19 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
   if (!conversation) notFound();
 
   const iAmLearner = conversation.learnerId === user.id;
-  const [other, messages] = await Promise.all([
+  const otherId = iAmLearner ? conversation.tutorId : conversation.learnerId;
+  const [other, messages, lessons, subjects, freeTimes] = await Promise.all([
     db.user.findUniqueOrThrow({
-      where: { id: iAmLearner ? conversation.tutorId : conversation.learnerId },
+      where: { id: otherId },
     }),
     db.message.findMany({
       where: { conversationId: id },
       orderBy: { createdAt: "asc" },
       take: 500,
     }),
+    db.lesson.findMany({ where: { conversationId: id }, select: lessonSelect }),
+    subjectsForConversation(conversation),
+    getCommonFreeTimes(user.id, otherId),
   ]);
   await markRead(conversation, user.id);
 
@@ -40,7 +47,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
           </div>
         </div>
         {iAmLearner && other.isTutor && (
-          <Link href={`/doucovatele/${other.id}`} className="text-sm text-indigo-600 hover:underline">
+          <Link href={`/doucovatele/${other.id}`} className="text-sm text-brand-800 hover:underline">
             Profil
           </Link>
         )}
@@ -55,7 +62,11 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
           senderId: m.senderId,
           body: m.body,
           createdAt: m.createdAt.toISOString(),
+          lessonId: m.lessonId,
         }))}
+        initialLessons={lessons.map(toLessonDTO)}
+        subjects={subjects}
+        freeTimes={freeTimes}
       />
     </div>
   );

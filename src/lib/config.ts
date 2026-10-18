@@ -13,6 +13,5 @@ export const LIMITS = {
   name: 80,
   grade: 20,
   bio: 1000,
-  availability: 300,
   message: 2000,
 };
