@@ -1,31 +1,34 @@
-// Logo podle znaku Gymnázia Aš: pyramida z teček, nahoře zelená.
-const ROWS = 6;
-const GAP = 10; // vzdálenost teček
-const R = 3.4; // poloměr tečky
+// Znak Gymnázia Aš: tečky ve tvaru dvou vrcholů, nejvyšší tečka zelená.
+// Souřadnice podle souboru s logem školy.
+const DARK = "#424242";
+const DOTS: [x: number, y: number, fill: string][] = [
+  [338, 64, "#8DC63F"],
+  [318, 82, DARK],
+  [358, 82, DARK],
+  [258, 100, DARK],
+  [298, 100, DARK],
+  [338, 100, "#9E9E9E"],
+  [378, 100, DARK],
+  [238, 118, DARK],
+  [278, 118, DARK],
+  [318, 118, "#BDBDBD"],
+  [358, 118, "#9E9E9E"],
+  [398, 118, DARK],
+  [218, 136, DARK],
+  [258, 136, "#9E9E9E"],
+  [298, 136, "#C8C8C8"],
+  [338, 136, "#E0E0E0"],
+  [378, 136, "#BDBDBD"],
+  [418, 136, DARK],
+];
+const R = 8.5;
 
-// Odstín podle vzdálenosti od okraje pyramidy: okraje tmavé, střed světlejší.
-const SHADES = ["#4a4a4a", "#8c8c8c", "#b9b9b9"];
-
-const DOTS = Array.from({ length: ROWS }, (_, row) =>
-  Array.from({ length: row + 1 }, (_, i) => {
-    const fromEdge = Math.min(i, row - i);
-    return {
-      x: (i - row / 2) * GAP,
-      y: row * GAP * 0.87,
-      fill: row === 0 ? "var(--color-brand-500)" : SHADES[Math.min(fromEdge, SHADES.length - 1)],
-    };
-  }),
-).flat();
-
-const HALF_WIDTH = ((ROWS - 1) / 2) * GAP + R;
-const HEIGHT = (ROWS - 1) * GAP * 0.87 + 2 * R;
-
-/** Jen značka (pyramida). */
+/** Jen značka (tečky). */
 export function LogoMark({ className = "h-8 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox={`${-HALF_WIDTH} ${-R} ${HALF_WIDTH * 2} ${HEIGHT}`} className={className} aria-hidden>
-      {DOTS.map((d) => (
-        <circle key={`${d.x}-${d.y}`} cx={d.x} cy={d.y} r={R} fill={d.fill} />
+    <svg viewBox="208 54 222 92" className={className} aria-hidden>
+      {DOTS.map(([x, y, fill]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={y === 64 ? 9 : R} fill={fill} />
       ))}
     </svg>
   );
@@ -35,11 +38,11 @@ export function LogoMark({ className = "h-8 w-auto" }: { className?: string }) {
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <LogoMark className="h-7 w-auto" />
+      <LogoMark className="h-6 w-auto" />
       <span className="flex flex-col leading-none">
         <span className="font-display text-[13px] tracking-wide text-slate-900">DOUČOVÁNÍ</span>
         <span className="font-display mt-1 text-[8.5px] tracking-wider text-slate-500">
-          GYMNÁZIUM <span className="text-brand-600">AŠ</span>
+          GYMNÁZIUM <span className="text-[#8DC63F]">AŠ</span>
         </span>
       </span>
     </span>

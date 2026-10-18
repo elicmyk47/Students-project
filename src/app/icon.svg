@@ -1,7 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-29 -4 58 58">
-  <circle cx="0" cy="0" r="4.5" fill="#93cd4d"/>
-  <circle cx="-5.5" cy="9.5" r="4.5" fill="#4a4a4a"/><circle cx="5.5" cy="9.5" r="4.5" fill="#4a4a4a"/>
-  <circle cx="-11" cy="19" r="4.5" fill="#4a4a4a"/><circle cx="0" cy="19" r="4.5" fill="#8c8c8c"/><circle cx="11" cy="19" r="4.5" fill="#4a4a4a"/>
-  <circle cx="-16.5" cy="28.5" r="4.5" fill="#4a4a4a"/><circle cx="-5.5" cy="28.5" r="4.5" fill="#8c8c8c"/><circle cx="5.5" cy="28.5" r="4.5" fill="#8c8c8c"/><circle cx="16.5" cy="28.5" r="4.5" fill="#4a4a4a"/>
-  <circle cx="-22" cy="38" r="4.5" fill="#4a4a4a"/><circle cx="-11" cy="38" r="4.5" fill="#8c8c8c"/><circle cx="0" cy="38" r="4.5" fill="#b9b9b9"/><circle cx="11" cy="38" r="4.5" fill="#8c8c8c"/><circle cx="22" cy="38" r="4.5" fill="#4a4a4a"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="208 -11 222 222">
+  <circle cx="338" cy="64" r="9" fill="#8DC63F"/>
+  <circle cx="318" cy="82" r="8.5" fill="#424242"/>
+  <circle cx="358" cy="82" r="8.5" fill="#424242"/>
+  <circle cx="258" cy="100" r="8.5" fill="#424242"/>
+  <circle cx="298" cy="100" r="8.5" fill="#424242"/>
+  <circle cx="338" cy="100" r="8.5" fill="#9E9E9E"/>
+  <circle cx="378" cy="100" r="8.5" fill="#424242"/>
+  <circle cx="238" cy="118" r="8.5" fill="#424242"/>
+  <circle cx="278" cy="118" r="8.5" fill="#424242"/>
+  <circle cx="318" cy="118" r="8.5" fill="#BDBDBD"/>
+  <circle cx="358" cy="118" r="8.5" fill="#9E9E9E"/>
+  <circle cx="398" cy="118" r="8.5" fill="#424242"/>
+  <circle cx="218" cy="136" r="8.5" fill="#424242"/>
+  <circle cx="258" cy="136" r="8.5" fill="#9E9E9E"/>
+  <circle cx="298" cy="136" r="8.5" fill="#C8C8C8"/>
+  <circle cx="338" cy="136" r="8.5" fill="#E0E0E0"/>
+  <circle cx="378" cy="136" r="8.5" fill="#BDBDBD"/>
+  <circle cx="418" cy="136" r="8.5" fill="#424242"/>
 </svg>

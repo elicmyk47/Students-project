@@ -9,10 +9,10 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center py-12 text-center">
-      <LogoMark className="h-24 w-auto sm:h-28" />
+      <LogoMark className="h-20 w-auto sm:h-24" />
       <h1 className="font-display mt-8 text-4xl tracking-wide sm:text-5xl">DOUČOVÁNÍ</h1>
       <p className="font-display mt-3 text-sm tracking-[0.2em] text-slate-500">
-        GYMNÁZIUM <span className="text-brand-600">AŠ</span>
+        GYMNÁZIUM <span className="text-[#8DC63F]">AŠ</span>
       </p>
       <p className="mt-8 text-lg text-slate-600">
         Potřebuješ pomoct s matikou nebo angličtinou? Najdi staršího spolužáka, napiš mu a domluvte
