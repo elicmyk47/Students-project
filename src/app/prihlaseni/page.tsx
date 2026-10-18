@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/prihlaseni
   return (
     <div className="mx-auto max-w-sm py-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-bold">Přihlášení</h1>
+        <h1 className="font-display text-xl">Přihlášení</h1>
         <p className="mt-2 text-sm text-slate-600">
           Použij svůj školní účet <strong>@{SCHOOL_DOMAIN}</strong>.
         </p>

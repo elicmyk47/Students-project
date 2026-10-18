@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-29 -4 58 58">
+  <circle cx="0" cy="0" r="4.5" fill="#93cd4d"/>
+  <circle cx="-5.5" cy="9.5" r="4.5" fill="#4a4a4a"/><circle cx="5.5" cy="9.5" r="4.5" fill="#4a4a4a"/>
+  <circle cx="-11" cy="19" r="4.5" fill="#4a4a4a"/><circle cx="0" cy="19" r="4.5" fill="#8c8c8c"/><circle cx="11" cy="19" r="4.5" fill="#4a4a4a"/>
+  <circle cx="-16.5" cy="28.5" r="4.5" fill="#4a4a4a"/><circle cx="-5.5" cy="28.5" r="4.5" fill="#8c8c8c"/><circle cx="5.5" cy="28.5" r="4.5" fill="#8c8c8c"/><circle cx="16.5" cy="28.5" r="4.5" fill="#4a4a4a"/>
+  <circle cx="-22" cy="38" r="4.5" fill="#4a4a4a"/><circle cx="-11" cy="38" r="4.5" fill="#8c8c8c"/><circle cx="0" cy="38" r="4.5" fill="#b9b9b9"/><circle cx="11" cy="38" r="4.5" fill="#8c8c8c"/><circle cx="22" cy="38" r="4.5" fill="#4a4a4a"/>
+</svg>

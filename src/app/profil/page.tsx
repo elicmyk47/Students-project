@@ -14,14 +14,14 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
     <div className="mx-auto max-w-2xl">
       {vitejte ? (
         <div className="mb-6 rounded-2xl bg-brand-500 p-6 text-slate-900">
-          <h1 className="text-2xl font-bold">Vítej, {user.name.split(" ")[0]}!</h1>
+          <h1 className="font-display text-xl">Vítej, {user.name.split(" ")[0]}!</h1>
           <p className="mt-1 text-slate-800">
             Než začneš, vyber si, jestli hledáš doučování, nebo chceš doučovat. Roli můžeš kdykoli
             změnit.
           </p>
         </div>
       ) : (
-        <h1 className="mb-6 text-2xl font-bold">Můj profil</h1>
+        <h1 className="font-display mb-6 text-xl">Můj profil</h1>
       )}
 
       <ProfileForm

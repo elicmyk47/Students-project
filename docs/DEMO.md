@@ -27,7 +27,7 @@
 - Klikni **Potvrdit** → karta zezelená a v chatu se objeví potvrzení.
 
 **5. Navrhnout termín jedním klikem**
-- Klikni na tlačítko **📅** vedle pole pro zprávu.
+- Klikni na tlačítko s **kalendářem** vlevo od pole pro zprávu.
 - Aplikace ukáže, **kdy mají oba volno** (spočítá to z dostupných termínů obou
   a vynechá časy, kdy už mají jiné doučování).
 - Klikni na nabídnutý čas → vyplní se datum a začátek. Napiš, co chceš probrat,

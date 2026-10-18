@@ -35,7 +35,7 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Najít doučovatele</h1>
+      <h1 className="font-display text-xl">Najít doučovatele</h1>
 
       <form className="mt-6 flex flex-col gap-3 sm:flex-row">
         <input

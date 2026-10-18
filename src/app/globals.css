@@ -2,6 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-michroma);
 }
 
 /* Hlavní barva aplikace (#93CD4D) a její odstíny. Při změně barvy stačí upravit tady. */

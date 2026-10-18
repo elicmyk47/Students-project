@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { LogoMark } from "@/components/SchoolLogo";
 import { getCurrentUser } from "@/lib/session";
 
 export default async function HomePage() {
@@ -8,8 +9,12 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center py-12 text-center">
-      <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">Doučování</h1>
-      <p className="mt-4 text-lg text-slate-600">
+      <LogoMark className="h-24 w-auto sm:h-28" />
+      <h1 className="font-display mt-8 text-4xl tracking-wide sm:text-5xl">DOUČOVÁNÍ</h1>
+      <p className="font-display mt-3 text-sm tracking-[0.2em] text-slate-500">
+        GYMNÁZIUM <span className="text-brand-600">AŠ</span>
+      </p>
+      <p className="mt-8 text-lg text-slate-600">
         Potřebuješ pomoct s matikou nebo angličtinou? Najdi staršího spolužáka, napiš mu a domluvte
         se. Umíš něco dobře? Staň se doučovatelem.
       </p>

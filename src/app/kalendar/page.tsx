@@ -143,7 +143,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
       </section>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">
+        <h1 className="font-display text-lg">
           {shortDayFormat.format(weekStart)} – {shortDayFormat.format(pragueToDate(days[6], 12 * 60))}
         </h1>
         <div className="flex gap-2 text-sm">
