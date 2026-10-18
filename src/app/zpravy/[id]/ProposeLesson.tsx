@@ -6,6 +6,7 @@ import { LESSON_DURATIONS, LESSON_LIMITS, type LessonDTO } from "@/lib/lessons";
 import type { FreeTime } from "@/lib/schedule";
 import { dayKey, shortDayFormat, timeFormat } from "@/lib/text";
 import type { ChatMessage } from "./Chat";
+import { Icon } from "@/components/Icon";
 
 const field =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
@@ -64,9 +65,9 @@ export function ProposeLesson(props: {
       }}
     >
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold">📅 Navrhnout doučování</h3>
+        <h3 className="font-semibold">Navrhnout doučování</h3>
         <button type="button" onClick={props.onClose} className="text-slate-400 hover:text-slate-700" aria-label="Zavřít">
-          ✕
+          <Icon name="close" />
         </button>
       </div>
 

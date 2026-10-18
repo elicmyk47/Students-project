@@ -15,6 +15,7 @@ import {
   weekdayOf,
 } from "@/lib/time";
 import { CalendarTabs } from "./CalendarTabs";
+import { Icon } from "@/components/Icon";
 
 export default async function CalendarPage({ searchParams }: PageProps<"/kalendar">) {
   const user = await requireOnboardedUser();
@@ -95,7 +96,10 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
                       · {dayFormat.format(lesson.startsAt)} {timeFormat.format(lesson.startsAt)} · {withWhom(lesson)}
                     </span>
                   </span>
-                  <span className="text-sm font-medium text-amber-800">Odpovědět v chatu →</span>
+                  <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-800">
+                    Odpovědět v chatu
+                    <Icon name="right" />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -107,7 +111,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
         <h2 className="font-semibold">Nejbližší doučování</h2>
         {upcoming.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
-            Zatím nemáš domluvené žádné doučování. Navrhnout ho můžeš v chatu tlačítkem 📅.
+            Zatím nemáš domluvené žádné doučování. Navrhnout ho můžeš v chatu tlačítkem s kalendářem vedle pole pro zprávu.
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100">
@@ -125,7 +129,12 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
                     {lesson.subject.name}
                   </span>
                   <span className="text-sm text-slate-600">{withWhom(lesson)}</span>
-                  {lesson.place && <span className="text-sm text-slate-500">📍 {lesson.place}</span>}
+                  {lesson.place && (
+                    <span className="inline-flex items-center gap-1 text-sm text-slate-500">
+                      <Icon name="pin" className="h-3.5 w-3.5" />
+                      {lesson.place}
+                    </span>
+                  )}
                 </Link>
               </li>
             ))}
@@ -138,9 +147,9 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
           {shortDayFormat.format(weekStart)} – {shortDayFormat.format(pragueToDate(days[6], 12 * 60))}
         </h1>
         <div className="flex gap-2 text-sm">
-          <WeekLink date={addDays(monday, -7)} label="← Předchozí" />
+          <WeekLink date={addDays(monday, -7)} label="Předchozí" icon="left" />
           <WeekLink date={defaultAnchor} label="Tento týden" />
-          <WeekLink date={addDays(monday, 7)} label="Další →" />
+          <WeekLink date={addDays(monday, 7)} label="Další" icon="right" />
         </div>
       </div>
 
@@ -187,7 +196,12 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
                     <div className="font-medium">{lesson.subject.name}</div>
                     <div className="text-xs text-slate-600">{withWhom(lesson)}</div>
                     <div className="mt-1 line-clamp-2 text-xs text-slate-600">{lesson.topic}</div>
-                    {lesson.place && <div className="text-xs text-slate-500">📍 {lesson.place}</div>}
+                    {lesson.place && (
+                      <div className="flex items-center gap-1 text-xs text-slate-500">
+                        <Icon name="pin" className="h-3 w-3" />
+                        {lesson.place}
+                      </div>
+                    )}
                     {proposed && <div className="mt-1 text-xs font-medium text-amber-800">Čeká na potvrzení</div>}
                   </Link>
                 );
@@ -212,13 +226,20 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
   );
 }
 
-function WeekLink({ date, label }: { date: { year: number; month: number; day: number }; label: string }) {
+function WeekLink(props: {
+  date: { year: number; month: number; day: number };
+  label: string;
+  icon?: "left" | "right";
+}) {
+  const { date, label, icon } = props;
   return (
     <Link
       href={`/kalendar?tyden=${toDateKey(date)}`}
-      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50"
+      className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 hover:bg-slate-50"
     >
+      {icon === "left" && <Icon name="left" />}
       {label}
+      {icon === "right" && <Icon name="right" />}
     </Link>
   );
 }

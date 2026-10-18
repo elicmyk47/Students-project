@@ -126,13 +126,13 @@ async function seedDemo() {
           data: {
             conversationId: conversation.id,
             senderId,
-            body: `📅 Návrh doučování: ${describeLesson(lastLesson)}`,
+            body: `Návrh doučování: ${describeLesson(lastLesson)}`,
             lessonId: lastLesson.id,
             createdAt,
           },
         });
       } else {
-        const body = "confirmsLesson" in m ? `✅ Doučování potvrzeno: ${describeLesson(lastLesson!)}` : m.text;
+        const body = "confirmsLesson" in m ? `Doučování potvrzeno: ${describeLesson(lastLesson!)}` : m.text;
         await prisma.message.create({ data: { conversationId: conversation.id, senderId, body, createdAt } });
       }
     }

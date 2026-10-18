@@ -54,7 +54,7 @@ export function LessonCard(props: {
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">📅 Doučování</span>
+        <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">Doučování</span>
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
       </div>
       <div className={`mt-2 text-lg font-semibold ${inactive ? "line-through" : ""}`}>{lesson.subject.name}</div>

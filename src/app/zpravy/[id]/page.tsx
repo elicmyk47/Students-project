@@ -8,6 +8,7 @@ import { lessonSelect, toLessonDTO } from "@/lib/lessons";
 import { getCommonFreeTimes } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { Chat } from "./Chat";
+import { Icon } from "@/components/Icon";
 
 export default async function ConversationPage({ params }: PageProps<"/zpravy/[id]">) {
   const user = await requireOnboardedUser();
@@ -36,7 +37,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
     <div className="mx-auto flex h-[calc(100dvh-8rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex items-center gap-3 border-b border-slate-200 p-4">
         <Link href="/zpravy" className="text-slate-400 hover:text-slate-700" aria-label="Zpět na zprávy">
-          ←
+          <Icon name="left" className="h-5 w-5" />
         </Link>
         <Avatar name={other.name} />
         <div className="min-w-0 flex-1">

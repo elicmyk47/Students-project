@@ -127,7 +127,7 @@ export function ProfileForm({ user, subjects }: Props) {
           {pending ? "Ukládám…" : "Uložit profil"}
         </button>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-        {state.saved && !pending && <p className="text-sm text-emerald-600">Uloženo ✓</p>}
+        {state.saved && !pending && <p className="text-sm text-brand-800">Uloženo</p>}
       </div>
     </form>
   );

@@ -155,7 +155,7 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
       },
       {
         from: "tutor",
-        text: "Ahoj Adame! Jasně, rovnice spolu za hodinku zvládneme 🙂 Kdy máš čas?",
+        text: "Ahoj Adame! Jasně, rovnice spolu za hodinku zvládneme. Kdy máš čas?",
         minutesAgo: 2 * DAY - 45,
       },
       { from: "learner", text: "Můžu v pondělí nebo ve středu po 14:00.", minutesAgo: DAY + 120 },
@@ -220,7 +220,7 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
     messages: [
       {
         from: "learner",
-        text: "Dobrý den, teda ahoj 🙂 Jsem Klára z primy a nerozumím pohybu a rychlosti ve fyzice. Měla bys někdy čas?",
+        text: "Dobrý den, teda ahoj :) Jsem Klára z primy a nerozumím pohybu a rychlosti ve fyzice. Měla bys někdy čas?",
         minutesAgo: 90,
       },
       {

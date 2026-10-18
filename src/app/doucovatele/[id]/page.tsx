@@ -7,6 +7,7 @@ import { getWeeklyAvailability } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { WEEKDAYS_LONG, minutesToTime } from "@/lib/time";
 import { startConversation } from "@/app/zpravy/actions";
+import { Icon } from "@/components/Icon";
 
 export default async function TutorProfilePage({ params }: PageProps<"/doucovatele/[id]">) {
   const user = await requireOnboardedUser();
@@ -22,8 +23,9 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/doucovatele" className="text-sm text-slate-500 hover:text-slate-800">
-        ← Zpět na doučovatele
+      <Link href="/doucovatele" className="inline-flex items-center gap-1 text-sm text-slate-500 hover:text-slate-800">
+        <Icon name="left" />
+        Zpět na doučovatele
       </Link>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">

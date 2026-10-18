@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { WEEKDAYS_LONG, minutesToTime, type MinuteRange } from "@/lib/time";
 import { saveAvailability, type AvailabilityState } from "./actions";
+import { Icon } from "@/components/Icon";
 
 // Nabídka časů po půlhodinách od 6:00 do 22:00.
 const TIMES = Array.from({ length: 33 }, (_, i) => 6 * 60 + i * 30);
@@ -72,7 +73,7 @@ export function AvailabilityEditor({ initial }: { initial: Week }) {
                     className="rounded-lg px-2 py-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
                     aria-label="Odebrat čas"
                   >
-                    ✕
+                    <Icon name="close" />
                   </button>
                   {range.endMinute <= range.startMinute && (
                     <span className="text-xs text-red-600">Konec musí být po začátku</span>
@@ -99,7 +100,7 @@ export function AvailabilityEditor({ initial }: { initial: Week }) {
           {pending ? "Ukládám…" : "Uložit dostupnost"}
         </button>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
-        {state.saved && !pending && !dirty && <p className="text-sm text-brand-800">Uloženo ✓</p>}
+        {state.saved && !pending && !dirty && <p className="text-sm text-brand-800">Uloženo</p>}
       </div>
     </form>
   );

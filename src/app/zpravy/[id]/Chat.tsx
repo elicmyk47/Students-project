@@ -8,6 +8,7 @@ import type { FreeTime } from "@/lib/schedule";
 import { dayFormat, dayKey, timeFormat } from "@/lib/text";
 import { LessonCard } from "./LessonCard";
 import { ProposeLesson } from "./ProposeLesson";
+import { Icon } from "@/components/Icon";
 
 export type ChatMessage = {
   id: string;
@@ -165,11 +166,11 @@ export function Chat(props: {
             onClick={() => setProposing((p) => !p)}
             title="Navrhnout doučování"
             aria-label="Navrhnout doučování"
-            className={`rounded-xl border px-3 py-2.5 transition ${
+            className={`rounded-xl border px-3 py-3 text-slate-600 transition ${
               proposing ? "border-brand-500 bg-brand-100" : "border-slate-300 hover:bg-slate-50"
             }`}
           >
-            📅
+            <Icon name="calendar" className="h-5 w-5" />
           </button>
           <textarea
             value={draft}

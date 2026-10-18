@@ -67,7 +67,7 @@ export async function proposeLesson(user: User, conversation: Conversation, inpu
     },
     select: lessonSelect,
   });
-  const message = await postMessage(conversation, user.id, `📅 Návrh doučování: ${describeLesson(lesson)}`, lesson.id);
+  const message = await postMessage(conversation, user.id, `Návrh doučování: ${describeLesson(lesson)}`, lesson.id);
   return { lesson: toLessonDTO(lesson), message };
 }
 
@@ -85,16 +85,16 @@ export async function changeLessonStatus(user: User, lessonId: string, action: u
 
   if (action === "accept" && lesson.status === LESSON_STATUS.proposed && !isProposer && isFuture) {
     status = LESSON_STATUS.accepted;
-    text = "✅ Doučování potvrzeno";
+    text = "Doučování potvrzeno";
   } else if (action === "decline" && lesson.status === LESSON_STATUS.proposed && !isProposer) {
     status = LESSON_STATUS.declined;
-    text = "❌ Návrh doučování odmítnut";
+    text = "Návrh doučování odmítnut";
   } else if (action === "cancel" && lesson.status === LESSON_STATUS.proposed && isProposer) {
     status = LESSON_STATUS.cancelled;
-    text = "↩️ Návrh doučování stažen";
+    text = "Návrh doučování stažen";
   } else if (action === "cancel" && lesson.status === LESSON_STATUS.accepted && isFuture) {
     status = LESSON_STATUS.cancelled;
-    text = "🚫 Doučování zrušeno";
+    text = "Doučování zrušeno";
   } else {
     return { error: "Tuhle akci teď nejde provést." };
   }
