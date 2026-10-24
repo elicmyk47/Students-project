@@ -13,7 +13,17 @@ if (!existsSync(".env")) {
 }
 
 // Klient databáze musí odpovídat aktuálnímu schématu (po stažení změn ze GitHubu).
-run("npx prisma generate");
+try {
+  run("npx prisma generate");
+} catch {
+  // Na Windows typicky chyba EPERM: soubor drží spuštěná aplikace (npm run dev).
+  console.error(
+    "\nNepodařilo se aktualizovat databázového klienta." +
+      "\nNejspíš ještě běží aplikace (npm run dev) – zastav ji v jejím okně klávesami Ctrl+C" +
+      "\n(případně ve Správci úloh ukonči „Node.js JavaScript Runtime“) a spusť npm run setup znovu.\n",
+  );
+  process.exit(1);
+}
 run("npx prisma migrate deploy");
 // `prisma db seed` načte proměnné z .env a předá parametry za `--` do seed.ts.
 run(`npx prisma db seed -- --demo${reset ? " --reset" : ""}`);
