@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
+import { MemberStack } from "@/components/MemberStack";
 import { SubjectTag } from "@/components/SubjectTag";
 import { ThumbsButton } from "@/components/ThumbsButton";
 import { TutorBadges } from "@/components/TutorBadges";
@@ -28,8 +29,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/sk
   const cancelled = group.status === GROUP_STATUS.cancelled;
   const started = group.startsAt.getTime() <= now;
   const finished = group.endsAt.getTime() <= now;
-  // Jména účastníků vidí jen doučovatel a přihlášení.
-  const showNames = isTutor || !!me;
+  const liked = group.participants.filter((p) => p.thumbsUp).length;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -92,17 +92,21 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/sk
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
             <div className="h-full bg-brand-500" style={{ width: `${Math.min(100, (taken / group.capacity) * 100)}%` }} />
           </div>
-          {showNames && taken > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {group.participants.map((p) => (
-                <li key={p.userId} className="rounded-lg bg-slate-50 px-3 py-1.5 text-sm">
-                  {p.user.name}
-                  {isTutor && finished && p.thumbsUp && (
-                    <Icon name="thumbsUp" className="ml-1.5 inline h-3.5 w-3.5 text-brand-700" />
-                  )}
-                </li>
-              ))}
-            </ul>
+          {taken === 0 ? (
+            <p className="mt-3 text-sm text-slate-500">Zatím nikdo – buď první.</p>
+          ) : (
+            <div className="mt-3 flex items-center gap-3">
+              <MemberStack names={group.participants.map((p) => p.user.name)} />
+              <p className="min-w-0 text-sm text-slate-600">
+                {group.participants.map((p) => (p.userId === user.id ? "Ty" : p.user.name)).join(", ")}
+              </p>
+            </div>
+          )}
+          {isTutor && finished && liked > 0 && (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-sm text-brand-800">
+              <Icon name="thumbsUp" className="h-3.5 w-3.5" />
+              Líbilo se {liked} z {taken}
+            </p>
           )}
         </div>
 

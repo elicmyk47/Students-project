@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { MemberStack } from "@/components/MemberStack";
 import { SubjectTag } from "@/components/SubjectTag";
 import type { GroupWithDetails } from "@/lib/groups";
 import { dayFormat, timeFormat } from "@/lib/text";
@@ -43,9 +44,9 @@ export function GroupCard({ group, userId }: { group: GroupWithDetails; userId: 
             {group.place}
           </span>
         )}
-        <span className="inline-flex items-center gap-1">
-          <Icon name="users" className="h-3.5 w-3.5" />
-          {taken} / {group.capacity}
+        <span className="ml-auto inline-flex items-center gap-2">
+          <MemberStack names={group.participants.map((p) => p.user.name)} max={3} />
+          {taken}/{group.capacity}
         </span>
       </div>
     </Link>

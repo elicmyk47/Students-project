@@ -14,9 +14,9 @@ export async function Header() {
     : [0, 0];
 
   return (
-    <header className="sticky top-0 z-10 border-t-4 border-b border-t-brand-500 border-b-slate-200 bg-white/90 backdrop-blur">
-      {/* Na mobilu je menu na samostatném řádku pod logem. */}
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 px-4 py-3 md:h-16 md:flex-nowrap md:py-0">
+    <header className="sticky top-0 z-10 border-t-4 border-b border-t-brand-500 border-b-slate-200 bg-white">
+      {/* Na mobilu je menu dole (viz NavLinks), v hlavičce zůstane logo a odhlášení. */}
+      <div className="mx-auto flex h-14 max-w-5xl items-center gap-x-4 px-4 md:h-16">
         <Link href="/" className="mr-auto md:mr-0" aria-label="Doučování – Gymnázium Aš">
           <Logo />
         </Link>

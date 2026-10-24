@@ -34,7 +34,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
   await markRead(conversation, user.id);
 
   return (
-    <div className="mx-auto flex h-[calc(100dvh-8rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <div className="mx-auto flex h-[calc(100dvh-11.5rem)] md:h-[calc(100dvh-8rem)] max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="flex items-center gap-3 border-b border-slate-200 p-4">
         <Link href="/zpravy" className="text-slate-400 hover:text-slate-700" aria-label="Zpět na zprávy">
           <Icon name="left" className="h-5 w-5" />
