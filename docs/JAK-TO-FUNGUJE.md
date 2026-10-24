@@ -34,6 +34,10 @@ V Next.js určuje adresu stránky složka v `src/app/`:
 | `src/app/zpravy/[id]/page.tsx` | `/zpravy/xyz789` | jeden chat (včetně návrhů doučování) |
 | `src/app/kalendar/page.tsx` | `/kalendar` | můj kalendář – nejbližší doučování a týdenní přehled |
 | `src/app/kalendar/dostupnost/page.tsx` | `/kalendar/dostupnost` | nastavení volných časů |
+| `src/app/skupiny/page.tsx` | `/skupiny` | seznam skupinových doučování |
+| `src/app/skupiny/[id]/page.tsx` | `/skupiny/abc123` | jedna skupina – přihlášení, odhlášení, palec nahoru |
+| `src/app/skupiny/nova/page.tsx` | `/skupiny/nova` | vypsání nové skupiny (jen doučovatelé, kteří doučují ve skupině) |
+| `src/app/sprava/page.tsx` | `/sprava` | správa – označení učitelů odznakem „Vyučující“ (jen správci) |
 | `src/app/layout.tsx` | (všude) | společný rámec – hlavička s menu |
 
 `[id]` v názvu složky znamená proměnnou část adresy.
@@ -56,7 +60,12 @@ V Next.js určuje adresu stránky složka v `src/app/`:
 | `Conversation` | konverzace mezi doučovaným a doučovatelem + kdy ji kdo naposled četl |
 | `Message` | jedna zpráva: kdo, kdy, text (případně odkaz na návrh doučování) |
 | `AvailabilitySlot` | pravidelný volný čas: den v týdnu + od–do (v minutách od půlnoci) |
-| `Lesson` | doučování: předmět, začátek, konec, téma, místo, stav (`PROPOSED` navržené, `ACCEPTED` potvrzené, `DECLINED` odmítnuté, `CANCELLED` zrušené) |
+| `Lesson` | doučování: předmět, začátek, konec, téma, místo, stav (`PROPOSED` navržené, `ACCEPTED` potvrzené, `DECLINED` odmítnuté, `CANCELLED` zrušené) a palec nahoru (`thumbsUp`) |
+| `GroupSession` | skupinové doučování: kdo vede, předmět, termín, téma, místo, počet míst |
+| `GroupParticipant` | kdo je na skupinu přihlášený (+ jeho palec nahoru po skončení) |
+
+U uživatele jsou navíc `isTeacher` (odznak „Vyučující“) a `teachesIndividually` /
+`teachesGroups` (jestli doučuje jednotlivě, ve skupině, nebo obojí).
 
 Když schéma změníš, spusť `npm run db:migrate` – Prisma vytvoří migraci (SQL soubor
 v `prisma/migrations/`) a upraví databázi. Data si můžeš prohlédnout v
@@ -106,6 +115,26 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
 - **Čas:** vše se zadává v českém čase; v databázi je okamžik v UTC. Převody jsou
   v `src/lib/time.ts` (počítá i s letním časem).
 
+### 5. Palce nahoru a odznaky
+
+- **Palec nahoru** dává jen doučovaný, a to až po skončení potvrzeného doučování
+  (karta v chatu, nebo sekce „Jak se ti líbilo?“ v kalendáři). Záporné hodnocení
+  záměrně neexistuje – kdo nedá palec, prostě nic neudělá.
+- **Počet palců** (`getThumbsCounts` v `src/lib/reputation.ts`) sčítá palce z individuálních
+  doučování i ze skupin.
+- **„Doporučeno“** dostane doučovatel automaticky od 5 palců (`RECOMMENDED_THRESHOLD`
+  v `src/lib/config.ts`).
+- **„Vyučující“** přidává správce na stránce `/sprava`. Kdo je správce, určuje `ADMIN_EMAILS`
+  v `.env` (při vývoji navíc ukázkový účet „Správce aplikace“).
+
+### 6. Skupinové doučování
+
+- Doučovatel si v profilu zapne „Ve skupině“ a pak může na `/skupiny/nova` vypsat termín
+  s počtem míst. Pravidla (kdo smí vypsat, plná skupina, odhlášení jen před začátkem…)
+  jsou v `src/lib/groups.ts`.
+- Skupiny se ukazují v kalendáři všem účastníkům a počítají se jako obsazený čas, takže
+  je chat nenabídne jako volný termín.
+
 ## Kam sáhnout, když chceš…
 
 | …změnit | soubor |
@@ -118,3 +147,5 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
 | délky textů (bio, zprávy) | `src/lib/config.ts` → `LIMITS` |
 | hlavní barvu aplikace | `src/app/globals.css` → `--color-brand-…` |
 | nabízené délky doučování | `src/lib/lessons.ts` → `LESSON_DURATIONS` |
+| kolik palců je potřeba na „Doporučeno“ | `src/lib/config.ts` → `RECOMMENDED_THRESHOLD` |
+| kdo je správce | `.env` → `ADMIN_EMAILS` |

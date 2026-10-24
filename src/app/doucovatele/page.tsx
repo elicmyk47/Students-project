@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { SubjectTag } from "@/components/SubjectTag";
+import { TeachingMode } from "@/components/TeachingMode";
+import { TutorBadges } from "@/components/TutorBadges";
 import { db } from "@/lib/db";
+import { getThumbsCounts } from "@/lib/reputation";
 import { requireOnboardedUser } from "@/lib/session";
 import { normalize } from "@/lib/text";
 
@@ -32,6 +35,7 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
         normalize([t.name, t.bio, ...t.subjects.map((s) => s.subject.name)].join(" ")).includes(needle),
       )
     : tutors;
+  const thumbs = await getThumbsCounts(results.map((t) => t.id));
 
   return (
     <div>
@@ -72,10 +76,14 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
               >
                 <div className="flex items-center gap-3">
                   <Avatar name={tutor.name} />
-                  <div>
+                  <div className="min-w-0">
                     <div className="font-semibold">{tutor.name}</div>
                     {tutor.grade && <div className="text-sm text-slate-500">{tutor.grade}</div>}
                   </div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                  <TutorBadges isTeacher={tutor.isTeacher} thumbs={thumbs.get(tutor.id) ?? 0} />
+                  <TeachingMode individually={tutor.teachesIndividually} groups={tutor.teachesGroups} />
                 </div>
                 {tutor.bio && <p className="mt-3 line-clamp-2 text-sm text-slate-600">{tutor.bio}</p>}
                 <div className="mt-auto flex flex-wrap gap-1.5 pt-4">

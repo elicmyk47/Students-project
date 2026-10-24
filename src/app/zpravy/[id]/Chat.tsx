@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LIMITS } from "@/lib/config";
@@ -33,6 +34,8 @@ export function Chat(props: {
   initialLessons: LessonDTO[];
   subjects: { id: string; name: string }[];
   freeTimes: FreeTime[];
+  // Id doučovatele, který doučuje jen ve skupině – návrh individuálního doučování se nenabízí.
+  groupsOnlyTutor: string | null;
   hint: string;
 }) {
   const router = useRouter();
@@ -77,9 +80,9 @@ export function Chat(props: {
 
   // Po vytvoření nebo změně doučování: uložit stav, přidat zprávu a přepočítat
   // společný volný čas (router.refresh načte stránku znovu ze serveru).
-  function lessonChanged(lesson: LessonDTO, message: ChatMessage) {
+  function lessonChanged(lesson: LessonDTO, message?: ChatMessage) {
     setLessons((current) => ({ ...current, [lesson.id]: lesson }));
-    addMessages([message]);
+    if (message) addMessages([message]);
     router.refresh();
   }
 
@@ -160,18 +163,29 @@ export function Chat(props: {
         }}
       >
         {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
+        {props.groupsOnlyTutor && (
+          <p className="mb-2 text-sm text-slate-500">
+            Doučuje jen ve skupině –{" "}
+            <Link href={`/doucovatele/${props.groupsOnlyTutor}`} className="font-medium text-brand-800 underline">
+              podívej se na vypsané skupiny
+            </Link>
+            .
+          </p>
+        )}
         <div className="flex items-end gap-2">
-          <button
-            type="button"
-            onClick={() => setProposing((p) => !p)}
-            title="Navrhnout doučování"
-            aria-label="Navrhnout doučování"
-            className={`rounded-xl border px-3 py-3 text-slate-600 transition ${
-              proposing ? "border-brand-500 bg-brand-100" : "border-slate-300 hover:bg-slate-50"
-            }`}
-          >
-            <Icon name="calendar" className="h-5 w-5" />
-          </button>
+          {!props.groupsOnlyTutor && (
+            <button
+              type="button"
+              onClick={() => setProposing((p) => !p)}
+              title="Navrhnout doučování"
+              aria-label="Navrhnout doučování"
+              className={`rounded-xl border px-3 py-3 text-slate-600 transition ${
+                proposing ? "border-brand-500 bg-brand-100" : "border-slate-300 hover:bg-slate-50"
+              }`}
+            >
+              <Icon name="calendar" className="h-5 w-5" />
+            </button>
+          )}
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

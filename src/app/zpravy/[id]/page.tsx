@@ -68,6 +68,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
         initialLessons={lessons.map(toLessonDTO)}
         subjects={subjects}
         freeTimes={freeTimes}
+        groupsOnlyTutor={iAmLearner && !other.teachesIndividually ? other.id : null}
       />
     </div>
   );

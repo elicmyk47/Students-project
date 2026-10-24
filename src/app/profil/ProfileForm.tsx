@@ -13,6 +13,8 @@ type Props = {
     bio: string;
     isLearner: boolean;
     isTutor: boolean;
+    teachesIndividually: boolean;
+    teachesGroups: boolean;
     subjectIds: string[];
   };
   subjects: { id: string; name: string }[];
@@ -102,6 +104,23 @@ export function ProfileForm({ user, subjects }: Props) {
                 </span>
               </label>
             ))}
+          </div>
+        </div>
+        <div className="border-t border-slate-100 pt-4">
+          <h2 className="font-semibold">Jak doučuji</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <RoleOption
+              name="teachesIndividually"
+              defaultChecked={user.teachesIndividually}
+              title="Jednotlivě"
+              text="Jeden na jednoho, termín domluvíme v chatu."
+            />
+            <RoleOption
+              name="teachesGroups"
+              defaultChecked={user.teachesGroups}
+              title="Ve skupině"
+              text="Vypíšu termín a přihlásí se víc lidí najednou."
+            />
           </div>
         </div>
       </section>

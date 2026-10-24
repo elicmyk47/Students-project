@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
-import { DEMO_CONVERSATIONS, DEMO_USERS } from "../src/lib/demo-data";
+import { DEMO_CONVERSATIONS, DEMO_GROUPS, DEMO_PAST_LESSONS, DEMO_USERS } from "../src/lib/demo-data";
 import { LESSON_STATUS, describeLesson } from "../src/lib/lessons";
-import { nextOccurrence, timeToMinutes } from "../src/lib/time";
+import { addDays, nextOccurrence, pragueParts, pragueToDate, timeToMinutes } from "../src/lib/time";
 
 // Použití:
 //   npx prisma db seed                       jen seznam předmětů
@@ -53,6 +53,9 @@ async function seedDemo() {
       bio: demo.bio,
       isLearner: demo.isLearner,
       isTutor: demo.isTutor,
+      isTeacher: demo.isTeacher ?? false,
+      teachesIndividually: demo.teachesIndividually ?? true,
+      teachesGroups: demo.teachesGroups ?? false,
     };
     const user = await prisma.user.upsert({
       where: { email: demo.email },
@@ -138,7 +141,80 @@ async function seedDemo() {
     }
   }
 
-  console.log(`Ukázkoví uživatelé: ${DEMO_USERS.length}, konverzace: ${DEMO_CONVERSATIONS.length}`);
+  // Proběhlá doučování s palci nahoru – každá dvojice dostane krátkou konverzaci.
+  const today = pragueParts(new Date(now));
+  const pastAt = (daysAgo: number, time: string) => pragueToDate(addDays(today, -daysAgo), timeToMinutes(time)!);
+  const pastPairs = new Map<string, typeof DEMO_PAST_LESSONS>();
+  for (const l of DEMO_PAST_LESSONS) {
+    const key = `${l.learner}|${l.tutor}`;
+    pastPairs.set(key, [...(pastPairs.get(key) ?? []), l]);
+  }
+  for (const [key, list] of pastPairs) {
+    const [learnerEmail, tutorEmail] = key.split("|");
+    const learnerId = ids.get(learnerEmail)!;
+    const tutorId = ids.get(tutorEmail)!;
+    const sorted = [...list].sort((a, b) => b.daysAgo - a.daysAgo);
+    const first = pastAt(sorted[0].daysAgo + 2, "18:00");
+    const last = pastAt(sorted.at(-1)!.daysAgo, "20:00");
+
+    await prisma.conversation.deleteMany({ where: { learnerId, tutorId } });
+    const conversation = await prisma.conversation.create({
+      data: { learnerId, tutorId, createdAt: first, lastMessageAt: last, learnerLastReadAt: new Date(now), tutorLastReadAt: new Date(now) },
+    });
+    const message = (senderId: string, body: string, createdAt: Date, lessonId?: string) =>
+      prisma.message.create({ data: { conversationId: conversation.id, senderId, body, createdAt, lessonId } });
+
+    await message(learnerId, `Ahoj, šlo by doučování? Potřebuju pomoct: ${sorted[0].topic.toLowerCase()}.`, first);
+    await message(tutorId, "Jasně, pošlu ti návrh termínu.", new Date(first.getTime() + 20 * 60_000));
+    for (const l of sorted) {
+      const startsAt = pastAt(l.daysAgo, l.time);
+      const proposedAt = pastAt(l.daysAgo + 2, "19:00");
+      const lesson = await prisma.lesson.create({
+        data: {
+          conversationId: conversation.id,
+          proposerId: tutorId,
+          subjectId: subjectIds.get(l.subject)!,
+          startsAt,
+          endsAt: new Date(startsAt.getTime() + l.duration * 60_000),
+          topic: l.topic,
+          place: "Školní knihovna",
+          status: LESSON_STATUS.accepted,
+          thumbsUp: l.thumbsUp,
+          createdAt: proposedAt,
+        },
+        select: { id: true, subject: { select: { name: true } }, startsAt: true, endsAt: true },
+      });
+      await message(tutorId, `Návrh doučování: ${describeLesson(lesson)}`, proposedAt, lesson.id);
+      await message(learnerId, `Doučování potvrzeno: ${describeLesson(lesson)}`, new Date(proposedAt.getTime() + 30 * 60_000));
+    }
+    await message(learnerId, "Díky moc, hodně to pomohlo!", last);
+  }
+
+  // Skupinová doučování (staré skupiny demo doučovatelů nejdřív smažeme).
+  const groupTutorIds = [...new Set(DEMO_GROUPS.map((g) => ids.get(g.tutor)!))];
+  await prisma.groupSession.deleteMany({ where: { tutorId: { in: groupTutorIds } } });
+  for (const g of DEMO_GROUPS) {
+    const startsAt =
+      "weekday" in g.when ? nextOccurrence(g.when.weekday, timeToMinutes(g.time)!) : pastAt(g.when.daysAgo, g.time);
+    await prisma.groupSession.create({
+      data: {
+        tutorId: ids.get(g.tutor)!,
+        subjectId: subjectIds.get(g.subject)!,
+        startsAt,
+        endsAt: new Date(startsAt.getTime() + g.duration * 60_000),
+        topic: g.topic,
+        place: g.place,
+        capacity: g.capacity,
+        participants: {
+          create: g.participants.map((p) => ({ userId: ids.get(p.email)!, thumbsUp: p.thumbsUp ?? false })),
+        },
+      },
+    });
+  }
+
+  console.log(
+    `Ukázkoví uživatelé: ${DEMO_USERS.length}, konverzace: ${DEMO_CONVERSATIONS.length + pastPairs.size}, skupiny: ${DEMO_GROUPS.length}`,
+  );
 }
 
 async function main() {

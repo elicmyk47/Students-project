@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { LESSON_STATUS, type LessonDTO } from "@/lib/lessons";
 import { dayFormat, timeFormat } from "@/lib/text";
+import { Icon } from "@/components/Icon";
 import type { ChatMessage } from "./Chat";
 
 const STATUS_LABELS: Record<string, { label: string; className: string }> = {
@@ -17,7 +18,7 @@ export function LessonCard(props: {
   lesson: LessonDTO;
   currentUserId: string;
   now: number;
-  onChanged: (lesson: LessonDTO, message: ChatMessage) => void;
+  onChanged: (lesson: LessonDTO, message?: ChatMessage) => void;
 }) {
   const { lesson } = props;
   const [busy, setBusy] = useState(false);
@@ -27,10 +28,12 @@ export function LessonCard(props: {
   const end = new Date(lesson.endsAt);
   const isProposer = lesson.proposerId === props.currentUserId;
   const isFuture = start.getTime() > props.now;
-  const status = STATUS_LABELS[lesson.status];
+  const finished = lesson.status === LESSON_STATUS.accepted && end.getTime() <= props.now;
+  const isLearner = lesson.learnerId === props.currentUserId;
+  const status = finished ? { label: "Proběhlo", className: "bg-slate-100 text-slate-600" } : STATUS_LABELS[lesson.status];
   const inactive = lesson.status === LESSON_STATUS.declined || lesson.status === LESSON_STATUS.cancelled;
 
-  async function act(action: "accept" | "decline" | "cancel") {
+  async function act(action: "accept" | "decline" | "cancel" | "like" | "unlike") {
     setBusy(true);
     setError(null);
     const response = await fetch(`/api/lessons/${lesson.id}`, {
@@ -114,6 +117,30 @@ export function LessonCard(props: {
             Zrušit doučování
           </button>
         </div>
+      )}
+      {finished && isLearner && (
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
+          <span className="text-sm text-slate-600">Líbilo se ti doučování?</span>
+          <button
+            disabled={busy}
+            onClick={() => act(lesson.thumbsUp ? "unlike" : "like")}
+            aria-pressed={lesson.thumbsUp}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:opacity-50 ${
+              lesson.thumbsUp
+                ? "border-brand-600 bg-brand-500 text-slate-900"
+                : "border-slate-300 text-slate-600 hover:border-brand-500"
+            }`}
+          >
+            <Icon name="thumbsUp" />
+            {lesson.thumbsUp ? "Líbilo" : "Líbilo se mi"}
+          </button>
+        </div>
+      )}
+      {finished && !isLearner && lesson.thumbsUp && (
+        <p className="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-sm text-brand-800">
+          <Icon name="thumbsUp" />
+          Doučovanému se doučování líbilo.
+        </p>
       )}
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>

@@ -12,17 +12,22 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  image     String?
+  id                  String   @id @default(cuid())
+  email               String   @unique
+  name                String
+  image               String?
   // Role: uživatel může být doučovaný, doučovatel, nebo obojí.
-  isLearner Boolean  @default(false)
-  isTutor   Boolean  @default(false)
-  grade     String? // třída, např. "3.A"
-  bio       String   @default("")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  isLearner           Boolean  @default(false)
+  isTutor             Boolean  @default(false)
+  // Odznak „Vyučující“ – skutečný učitel školy (nastavuje správce).
+  isTeacher           Boolean  @default(false)
+  // Jak doučovatel doučuje: jednotlivce, skupiny, nebo obojí.
+  teachesIndividually Boolean  @default(true)
+  teachesGroups       Boolean  @default(false)
+  grade               String? // třída, např. "3.A"
+  bio                 String   @default("")
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   subjects               TutorSubject[]
   conversationsAsLearner Conversation[]     @relation("LearnerConversations")
@@ -30,6 +35,8 @@ model User {
   messages               Message[]
   availability           AvailabilitySlot[]
   proposedLessons        Lesson[]
+  groupSessions          GroupSession[]
+  groupParticipations    GroupParticipant[]
 }
 
 // Pravidelný volný čas v týdnu, např. pondělí 14:00–16:00 (český čas).
@@ -50,8 +57,9 @@ model Subject {
   slug  String @unique
   order Int    @default(0)
 
-  tutors  TutorSubject[]
-  lessons Lesson[]
+  tutors        TutorSubject[]
+  lessons       Lesson[]
+  groupSessions GroupSession[]
 }
 
 model TutorSubject {
@@ -109,6 +117,8 @@ model Lesson {
   topic          String // co přesně chce doučovaný probrat
   place          String       @default("")
   status         String       @default("PROPOSED") // PROPOSED | ACCEPTED | DECLINED | CANCELLED
+  // Palec nahoru od doučovaného po skončení doučování (jen „líbilo se“, nic negativního).
+  thumbsUp       Boolean      @default(false)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -118,4 +128,37 @@ model Lesson {
 
   @@index([conversationId])
   @@index([startsAt])
+}
+
+// Skupinové doučování: doučovatel vypíše termín, studenti se přihlašují.
+model GroupSession {
+  id        String   @id @default(cuid())
+  tutorId   String
+  subjectId String
+  startsAt  DateTime
+  endsAt    DateTime
+  topic     String
+  place     String   @default("")
+  capacity  Int
+  status    String   @default("ACTIVE") // ACTIVE | CANCELLED
+  createdAt DateTime @default(now())
+  tutor     User     @relation(fields: [tutorId], references: [id], onDelete: Cascade)
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  participants GroupParticipant[]
+
+  @@index([startsAt])
+  @@index([tutorId])
+}
+
+model GroupParticipant {
+  groupSessionId String
+  userId         String
+  thumbsUp       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  groupSession   GroupSession @relation(fields: [groupSessionId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupSessionId, userId])
+  @@index([userId])
 }

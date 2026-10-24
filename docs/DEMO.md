@@ -1,4 +1,4 @@
-# Předvedení aplikace (cca 7 minut)
+# Předvedení aplikace (cca 10 minut)
 
 ## Před schůzkou
 
@@ -14,7 +14,9 @@
 - Pro předvedení klikni na ukázkový účet **Adam Král (doučovaný)**.
 
 **2. Hledání doučovatele** – `/doucovatele`
-- Klikni na filtr **Matematika** → zůstane Jana a Martin.
+- Ukaž **odznaky**: Jana má **Doporučeno** (5 palců nahoru), Mgr. Pavel Beneš je
+  **Vyučující** (skutečný učitel) a doučuje jen ve skupině.
+- Klikni na filtr **Matematika** → zůstane Jana, Martin a pan Beneš.
 - Do hledání napiš `novakova` (bez diakritiky) → najde Janu Novákovou.
 
 **3. Profil doučovatele**
@@ -43,7 +45,20 @@
   (od Adama a od Kláry z primy).
 - Jana v chatu návrh potvrdí nebo odmítne → během pár sekund se to ukáže v Adamově okně.
 
-**8. Role a profil** – `/profil`
+**8. Skupinové doučování** – `/skupiny`
+- Seznam vypsaných skupin: předmět, termín, kdo vede, kolik je volných míst.
+- Otevři skupinu Jany **Pohyb a rychlost** a klikni **Přihlásit se** → počet míst se změní.
+- V Janině okně ukaž **Vypsat skupinu** – doučovatel si sám určí termín a počet míst.
+
+**9. Palec nahoru** – `/kalendar`
+- Adam byl minulý týden na skupině pana Beneše. V kalendáři vidí **Jak se ti líbilo?**
+  a může dát palec nahoru. Nic negativního se nehodnotí, aby se nikdo neurazil.
+
+**10. Správa**
+- Přihlas se jako **Správce aplikace** → v menu je **Správa**. Tady se učitelům
+  přidává odznak **Vyučující**.
+
+**11. Role a profil** – `/profil`
 - Ukaž, že si uživatel může roli kdykoli změnit, a doučovatel si vybírá předměty
   ze seznamu.
 - Přihlas se jako **Kateřina Veselá** – má obě role (doučuje španělštinu, sama hledá
@@ -56,5 +71,4 @@ Aplikace je postavená tak, aby šla dál rozšiřovat. Nápady na další měs�
 - přihlášení přes skutečné školní Google účty (je připravené, chybí jen nastavit klíče u Googlu),
 - nasazení na internet, aby ji mohli používat ostatní studenti,
 - připomínky doučování (e-mail den předem),
-- hodnocení doučovatelů,
 - upozornění e-mailem na novou zprávu.

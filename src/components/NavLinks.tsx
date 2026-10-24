@@ -6,18 +6,22 @@ import { usePathname } from "next/navigation";
 // `short` je kratší popisek pro úzké obrazovky.
 const LINKS: { href: string; label: string; short?: string }[] = [
   { href: "/doucovatele", label: "Najít doučovatele", short: "Doučovatelé" },
+  { href: "/skupiny", label: "Skupiny" },
   { href: "/zpravy", label: "Zprávy" },
   { href: "/kalendar", label: "Kalendář" },
-  { href: "/profil", label: "Můj profil" },
+  { href: "/profil", label: "Můj profil", short: "Profil" },
 ];
 
+const ADMIN_LINK: (typeof LINKS)[number] = { href: "/sprava", label: "Správa" };
+
 /** `badges`: číslo u odkazu, např. počet nepřečtených zpráv. */
-export function NavLinks({ badges }: { badges: Record<string, number> }) {
+export function NavLinks({ badges, isAdmin }: { badges: Record<string, number>; isAdmin: boolean }) {
   const pathname = usePathname();
+  const links = isAdmin ? [...LINKS, ADMIN_LINK] : LINKS;
 
   return (
     <nav className="-mx-1 mt-2 flex w-full items-center gap-1 overflow-x-auto text-sm md:order-1 md:mx-0 md:mt-0 md:w-auto md:flex-1">
-      {LINKS.map(({ href, label, short }) => {
+      {links.map(({ href, label, short }) => {
         const active = pathname.startsWith(href);
         return (
           <Link

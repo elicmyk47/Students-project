@@ -1,5 +1,6 @@
 // Dostupnost a společný volný čas (jen na serveru).
 import { db } from "@/lib/db";
+import { GROUP_STATUS } from "@/lib/groups";
 import { LESSON_STATUS } from "@/lib/lessons";
 import {
   addDays,
@@ -27,16 +28,31 @@ export async function getWeeklyAvailability(userId: string) {
   return byWeekday;
 }
 
-/** Doučování, kterých se uživatel účastní (navržená i potvrzená) v daném období. */
-export function getActiveLessons(userIds: string[], from: Date, to: Date) {
-  return db.lesson.findMany({
-    where: {
-      status: { in: [LESSON_STATUS.proposed, LESSON_STATUS.accepted] },
-      startsAt: { lt: to },
-      endsAt: { gt: from },
-      conversation: { OR: [{ learnerId: { in: userIds } }, { tutorId: { in: userIds } }] },
-    },
-  });
+/**
+ * Kdy jsou uživatelé obsazení v daném období: individuální doučování (navržená
+ * i potvrzená) a skupiny, které vedou nebo na které jsou přihlášení.
+ */
+export async function getBusyTimes(userIds: string[], from: Date, to: Date) {
+  const inPeriod = { startsAt: { lt: to }, endsAt: { gt: from } };
+  const [lessons, groups] = await Promise.all([
+    db.lesson.findMany({
+      where: {
+        ...inPeriod,
+        status: { in: [LESSON_STATUS.proposed, LESSON_STATUS.accepted] },
+        conversation: { OR: [{ learnerId: { in: userIds } }, { tutorId: { in: userIds } }] },
+      },
+      select: { startsAt: true, endsAt: true },
+    }),
+    db.groupSession.findMany({
+      where: {
+        ...inPeriod,
+        status: GROUP_STATUS.active,
+        OR: [{ tutorId: { in: userIds } }, { participants: { some: { userId: { in: userIds } } } }],
+      },
+      select: { startsAt: true, endsAt: true },
+    }),
+  ]);
+  return [...lessons, ...groups];
 }
 
 export type FreeTime = { start: string; end: string };
@@ -51,10 +67,10 @@ const DAYS_AHEAD = 14;
 export async function getCommonFreeTimes(userA: string, userB: string, now = new Date()): Promise<FreeTime[]> {
   const today = pragueParts(now);
   const until = pragueToDate(addDays(today, DAYS_AHEAD), 0);
-  const [availA, availB, lessons] = await Promise.all([
+  const [availA, availB, busyTimes] = await Promise.all([
     getWeeklyAvailability(userA),
     getWeeklyAvailability(userB),
-    getActiveLessons([userA, userB], now, until),
+    getBusyTimes([userA, userB], now, until),
   ]);
 
   // Začátek nejdřív za hodinu, zaokrouhleno na čtvrthodinu.
@@ -71,7 +87,7 @@ export async function getCommonFreeTimes(userA: string, userB: string, now = new
     if (i === 0) free = subtractRanges(free, [{ startMinute: 0, endMinute: earliest }]);
 
     const dayStart = pragueToDate(date, 0).getTime();
-    const busy = lessons
+    const busy = busyTimes
       .map((l) => ({
         startMinute: Math.floor((l.startsAt.getTime() - dayStart) / 60_000),
         endMinute: Math.ceil((l.endsAt.getTime() - dayStart) / 60_000),

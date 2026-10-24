@@ -15,6 +15,11 @@ Doučovaný najde doučovatele podle předmětu, prohlédne si jeho profil a dom
 - **Návrh doučování v chatu** – aplikace nabídne časy, kdy mají oba volno; jedním klikem
   se vyplní návrh (předmět, datum, čas, téma, místo), druhá strana ho potvrdí nebo odmítne.
 - **Můj kalendář** – nejbližší doučování, týdenní přehled a návrhy čekající na odpověď.
+- **Palec nahoru** – po doučování ho může dát doučovaný; nic negativního se nehodnotí.
+- **Odznaky** – „Vyučující“ pro učitele školy (přidává správce) a „Doporučeno“ pro doučovatele
+  s aspoň 5 palci nahoru.
+- **Skupinové doučování** – doučovatel vypíše termín s počtem míst, ostatní se přihlásí.
+  Každý doučovatel si volí, jestli doučuje jednotlivě, ve skupině, nebo obojí.
 
 ## Technologie
 
@@ -86,7 +91,6 @@ src/
 
 - Připomínky doučování (e-mail den předem)
 - Výjimky v dostupnosti (např. „tento čtvrtek nemůžu“)
-- Hodnocení doučovatelů
 - E-mailová upozornění na nové zprávy
 - Chat v reálném čase přes WebSockety (teď se nové zprávy načítají každé 4 s)
 - Správa předmětů pro administrátora

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isAdminEmail } from "@/lib/config";
 import { countUnread } from "@/lib/conversations";
 import { countPendingProposals } from "@/lib/schedule";
 import { getCurrentUser } from "@/lib/session";
@@ -22,7 +23,7 @@ export async function Header() {
         {user && (
           <>
             <SignOutButton />
-            <NavLinks badges={{ "/zpravy": unread, "/kalendar": pending }} />
+            <NavLinks badges={{ "/zpravy": unread, "/kalendar": pending }} isAdmin={isAdminEmail(user.email)} />
           </>
         )}
       </div>

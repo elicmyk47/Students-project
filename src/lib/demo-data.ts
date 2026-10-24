@@ -13,6 +13,9 @@ export type DemoUser = {
   bio: string;
   free: FreeSlot[]; // pravidelný volný čas
   subjects?: string[]; // slugy předmětů
+  isTeacher?: boolean; // odznak „Vyučující“
+  teachesIndividually?: boolean; // výchozí true
+  teachesGroups?: boolean; // výchozí false
 };
 
 export const DEMO_USERS: DemoUser[] = [
@@ -43,6 +46,58 @@ export const DEMO_USERS: DemoUser[] = [
     bio: "Maturuju z matiky a fyziky, ráda vysvětluju krok po kroku. Pomůžu s přípravou na písemky i přijímačky.",
     free: [[1, "14:00", "18:00"], [3, "14:00", "18:00"]],
     subjects: ["matematika", "fyzika"],
+    teachesGroups: true,
+  },
+  {
+    email: "pavel.benes@gymnaziumas.cz",
+    name: "Mgr. Pavel Beneš",
+    grade: "Učitel matematiky a fyziky",
+    isLearner: false,
+    isTutor: true,
+    isTeacher: true,
+    teachesIndividually: false,
+    teachesGroups: true,
+    bio: "Učím matematiku a fyziku. Jednou týdně vedu skupinové doučování pro všechny, kdo se chtějí připravit na písemku nebo maturitu.",
+    free: [[2, "14:00", "16:00"], [4, "14:00", "16:00"]],
+    subjects: ["matematika", "fyzika"],
+  },
+  // Další studenti – mají za sebou doučování, díky nim mají doučovatelé palce nahoru.
+  {
+    email: "ondrej.maly@gymnaziumas.cz",
+    name: "Ondřej Malý",
+    grade: "1.B",
+    isLearner: true,
+    isTutor: false,
+    bio: "",
+    free: [[2, "14:00", "16:00"]],
+  },
+  {
+    email: "tereza.kubickova@gymnaziumas.cz",
+    name: "Tereza Kubíčková",
+    grade: "2.A",
+    isLearner: true,
+    isTutor: false,
+    bio: "",
+    free: [[4, "14:00", "17:00"]],
+  },
+  {
+    email: "lukas.novotny@gymnaziumas.cz",
+    name: "Lukáš Novotný",
+    grade: "kvinta",
+    isLearner: true,
+    isTutor: false,
+    bio: "",
+    free: [[4, "14:00", "17:00"]],
+  },
+  // Správce aplikace – může označit učitele odznakem „Vyučující“ (stránka Správa).
+  {
+    email: "spravce@gymnaziumas.cz",
+    name: "Správce aplikace",
+    grade: "",
+    isLearner: true,
+    isTutor: false,
+    bio: "",
+    free: [],
   },
   {
     email: "petr.svoboda@gymnaziumas.cz",
@@ -111,6 +166,8 @@ export const DEMO_LOGINS = [
   { email: "adam.kral@gymnaziumas.cz", label: "Adam Král", role: "doučovaný" },
   { email: "jana.novakova@gymnaziumas.cz", label: "Jana Nováková", role: "doučovatelka" },
   { email: "katerina.vesela@gymnaziumas.cz", label: "Kateřina Veselá", role: "obě role" },
+  { email: "pavel.benes@gymnaziumas.cz", label: "Mgr. Pavel Beneš", role: "vyučující" },
+  { email: "spravce@gymnaziumas.cz", label: "Správce aplikace", role: "správa" },
 ];
 
 // Návrh doučování v chatu. Termín je nejbližší daný den v týdnu (aspoň 2 h dopředu).
@@ -239,5 +296,95 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
     ],
     learnerHasRead: true,
     tutorHasRead: false,
+  },
+];
+
+// Proběhlá doučování (pro palce nahoru). Pro každou dvojici vznikne krátká konverzace.
+export type DemoPastLesson = {
+  learner: string;
+  tutor: string;
+  subject: string;
+  daysAgo: number;
+  time: string;
+  duration: number;
+  topic: string;
+  thumbsUp: boolean;
+};
+
+export const DEMO_PAST_LESSONS: DemoPastLesson[] = [
+  { learner: "ondrej.maly@gymnaziumas.cz", tutor: "jana.novakova@gymnaziumas.cz", subject: "matematika", daysAgo: 20, time: "14:30", duration: 60, topic: "Zlomky a procenta", thumbsUp: true },
+  { learner: "tereza.kubickova@gymnaziumas.cz", tutor: "jana.novakova@gymnaziumas.cz", subject: "matematika", daysAgo: 18, time: "15:00", duration: 60, topic: "Goniometrické funkce", thumbsUp: true },
+  { learner: "tereza.kubickova@gymnaziumas.cz", tutor: "jana.novakova@gymnaziumas.cz", subject: "matematika", daysAgo: 11, time: "15:00", duration: 60, topic: "Goniometrické rovnice", thumbsUp: true },
+  { learner: "lukas.novotny@gymnaziumas.cz", tutor: "jana.novakova@gymnaziumas.cz", subject: "fyzika", daysAgo: 13, time: "14:00", duration: 45, topic: "Elektrický obvod", thumbsUp: true },
+  { learner: "lukas.novotny@gymnaziumas.cz", tutor: "petr.svoboda@gymnaziumas.cz", subject: "anglictina", daysAgo: 8, time: "14:30", duration: 60, topic: "Příprava na slohovku", thumbsUp: true },
+  { learner: "tereza.kubickova@gymnaziumas.cz", tutor: "eliska.dvorakova@gymnaziumas.cz", subject: "biologie", daysAgo: 15, time: "10:00", duration: 60, topic: "Buňka a její části", thumbsUp: true },
+];
+
+// Skupinová doučování. `weekday` = nadcházející, `daysAgo` = proběhlé.
+export type DemoGroup = {
+  tutor: string;
+  subject: string;
+  when: { weekday: number } | { daysAgo: number };
+  time: string;
+  duration: number;
+  topic: string;
+  place: string;
+  capacity: number;
+  participants: { email: string; thumbsUp?: boolean }[];
+};
+
+export const DEMO_GROUPS: DemoGroup[] = [
+  {
+    tutor: "pavel.benes@gymnaziumas.cz",
+    subject: "matematika",
+    when: { weekday: 4 },
+    time: "14:00",
+    duration: 90,
+    topic: "Příprava na maturitu – funkce a grafy",
+    place: "Učebna 21",
+    capacity: 12,
+    participants: [
+      { email: "tereza.kubickova@gymnaziumas.cz" },
+      { email: "lukas.novotny@gymnaziumas.cz" },
+      { email: "katerina.vesela@gymnaziumas.cz" },
+    ],
+  },
+  {
+    tutor: "jana.novakova@gymnaziumas.cz",
+    subject: "fyzika",
+    when: { weekday: 2 },
+    time: "15:00",
+    duration: 60,
+    topic: "Pohyb a rychlost pro primu a sekundu",
+    place: "Školní knihovna",
+    capacity: 5,
+    participants: [{ email: "klara.markova@gymnaziumas.cz" }, { email: "ondrej.maly@gymnaziumas.cz" }],
+  },
+  {
+    tutor: "pavel.benes@gymnaziumas.cz",
+    subject: "matematika",
+    when: { daysAgo: 6 },
+    time: "14:00",
+    duration: 90,
+    topic: "Opakování před čtvrtletkou – rovnice",
+    place: "Učebna 21",
+    capacity: 12,
+    participants: [
+      { email: "adam.kral@gymnaziumas.cz" }, // ještě nehodnotil → uvidí „Jak se ti líbilo?“
+      { email: "ondrej.maly@gymnaziumas.cz", thumbsUp: true },
+      { email: "tereza.kubickova@gymnaziumas.cz", thumbsUp: true },
+      { email: "lukas.novotny@gymnaziumas.cz", thumbsUp: true },
+    ],
+  },
+  {
+    tutor: "jana.novakova@gymnaziumas.cz",
+    subject: "fyzika",
+    when: { daysAgo: 9 },
+    time: "15:00",
+    duration: 60,
+    topic: "Jednotky a převody",
+    place: "Školní knihovna",
+    capacity: 5,
+    participants: [{ email: "ondrej.maly@gymnaziumas.cz", thumbsUp: true }],
   },
 ];

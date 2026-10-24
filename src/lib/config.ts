@@ -15,3 +15,18 @@ export const LIMITS = {
   bio: 1000,
   message: 2000,
 };
+
+// Kolik palců nahoru potřebuje doučovatel na odznak „Doporučeno“.
+export const RECOMMENDED_THRESHOLD = 5;
+
+// Správci (mohou označit učitele odznakem „Vyučující“): e-maily oddělené čárkou v ADMIN_EMAILS.
+// Při vývoji je správcem i ukázkový účet „Správce“.
+export const DEMO_ADMIN_EMAIL = `spravce@${SCHOOL_DOMAIN}`;
+
+export function isAdminEmail(email: string) {
+  const admins = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return admins.includes(email.toLowerCase()) || (DEV_LOGIN_ENABLED && email === DEMO_ADMIN_EMAIL);
+}

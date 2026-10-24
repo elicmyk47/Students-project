@@ -12,7 +12,7 @@ import {
 } from "@/lib/lessons";
 import { parseDateKey, pragueToDate, timeToMinutes } from "@/lib/time";
 
-type Result = { error: string } | { lesson: ReturnType<typeof toLessonDTO>; message: unknown };
+type Result = { error: string } | { lesson: ReturnType<typeof toLessonDTO>; message?: unknown };
 
 /** Předměty, ze kterých lze v konverzaci vybírat: předměty doučovatele, jinak všechny. */
 export async function subjectsForConversation(conversation: Conversation) {
@@ -46,6 +46,10 @@ export async function proposeLesson(user: User, conversation: Conversation, inpu
   if (topic.length < 3) return { error: "Napiš, co přesně chceš probrat." };
   if (topic.length > LESSON_LIMITS.topic) return { error: "Popis je moc dlouhý." };
   if (place.length > LESSON_LIMITS.place) return { error: "Místo je moc dlouhé." };
+
+  const tutor = await db.user.findUnique({ where: { id: conversation.tutorId } });
+  if (tutor && !tutor.teachesIndividually)
+    return { error: `${tutor.name} doučuje jen ve skupině – podívej se na skupiny.` };
 
   const subjects = await subjectsForConversation(conversation);
   const subject = subjects.find((s) => s.id === input.subjectId);
@@ -102,4 +106,18 @@ export async function changeLessonStatus(user: User, lessonId: string, action: u
   const updated = await db.lesson.update({ where: { id: lesson.id }, data: { status }, select: lessonSelect });
   const message = await postMessage(conversation, user.id, `${text}: ${describeLesson(updated)}`);
   return { lesson: toLessonDTO(updated), message };
+}
+
+/**
+ * Palec nahoru (nebo jeho zrušení). Dává ho jen doučovaný, a to až po skončení
+ * potvrzeného doučování. Doučovatel nedostane žádnou zprávu – nic negativního.
+ */
+export async function setLessonThumbs(user: User, lessonId: string, value: boolean): Promise<Result> {
+  const lesson = await db.lesson.findUnique({ where: { id: lessonId }, select: lessonSelect });
+  if (!lesson || lesson.conversation.learnerId !== user.id) return { error: "Nenalezeno" };
+  if (lesson.status !== LESSON_STATUS.accepted || lesson.endsAt.getTime() > Date.now())
+    return { error: "Hodnotit jde až po skončení doučování." };
+
+  const updated = await db.lesson.update({ where: { id: lesson.id }, data: { thumbsUp: value }, select: lessonSelect });
+  return { lesson: toLessonDTO(updated) };
 }

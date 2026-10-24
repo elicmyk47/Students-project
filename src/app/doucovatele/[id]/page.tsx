@@ -2,11 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
 import { SubjectTag } from "@/components/SubjectTag";
+import { TeachingMode } from "@/components/TeachingMode";
+import { TutorBadges } from "@/components/TutorBadges";
 import { db } from "@/lib/db";
+import { listUpcomingGroups } from "@/lib/groups";
+import { getThumbsCounts } from "@/lib/reputation";
 import { getWeeklyAvailability } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { WEEKDAYS_LONG, minutesToTime } from "@/lib/time";
 import { startConversation } from "@/app/zpravy/actions";
+import { GroupCard } from "@/app/skupiny/GroupCard";
 import { Icon } from "@/components/Icon";
 
 export default async function TutorProfilePage({ params }: PageProps<"/doucovatele/[id]">) {
@@ -19,7 +24,11 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
   if (!tutor || !tutor.isTutor) notFound();
 
   const isMe = tutor.id === user.id;
-  const availability = await getWeeklyAvailability(tutor.id);
+  const [availability, thumbs, groups] = await Promise.all([
+    getWeeklyAvailability(tutor.id),
+    getThumbsCounts([tutor.id]),
+    listUpcomingGroups({ tutorId: tutor.id }),
+  ]);
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -33,7 +42,11 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
           <Avatar name={tutor.name} size="lg" />
           <div className="flex-1">
             <h1 className="text-2xl font-bold">{tutor.name}</h1>
-            {tutor.grade && <p className="text-slate-500">Třída {tutor.grade}</p>}
+            {tutor.grade && <p className="text-slate-500">{tutor.isTeacher ? tutor.grade : `Třída ${tutor.grade}`}</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <TutorBadges isTeacher={tutor.isTeacher} thumbs={thumbs.get(tutor.id) ?? 0} size="md" />
+              <TeachingMode individually={tutor.teachesIndividually} groups={tutor.teachesGroups} />
+            </div>
           </div>
           {isMe ? (
             <Link href="/profil" className="rounded-xl border border-slate-300 px-5 py-2.5 font-medium hover:bg-slate-50">
@@ -77,6 +90,19 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
           </Section>
         )}
       </div>
+
+      {groups.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-3 font-semibold">Vypsané skupiny</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <GroupCard group={g} userId={user.id} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

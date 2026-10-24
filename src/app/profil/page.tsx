@@ -32,6 +32,8 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
           bio: user.bio,
           isLearner: user.isLearner,
           isTutor: user.isTutor,
+          teachesIndividually: user.teachesIndividually,
+          teachesGroups: user.teachesGroups,
           subjectIds: selected.map((s) => s.subjectId),
         }}
         subjects={subjects.map(({ id, name }) => ({ id, name }))}

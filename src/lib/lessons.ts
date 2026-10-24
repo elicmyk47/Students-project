@@ -25,6 +25,8 @@ export type LessonDTO = {
   topic: string;
   place: string;
   status: LessonStatus;
+  learnerId: string; // doučovaný v konverzaci – jen on dává palec nahoru
+  thumbsUp: boolean;
 };
 
 export const lessonSelect = {
@@ -37,17 +39,21 @@ export const lessonSelect = {
   topic: true,
   place: true,
   status: true,
+  thumbsUp: true,
+  conversation: { select: { learnerId: true } },
 } as const;
 
-type LessonRow = Omit<LessonDTO, "startsAt" | "endsAt" | "status"> & {
+type LessonRow = Omit<LessonDTO, "startsAt" | "endsAt" | "status" | "learnerId"> & {
   startsAt: Date;
   endsAt: Date;
   status: string;
+  conversation: { learnerId: string };
 };
 
-export function toLessonDTO(lesson: LessonRow): LessonDTO {
+export function toLessonDTO({ conversation, ...lesson }: LessonRow): LessonDTO {
   return {
     ...lesson,
+    learnerId: conversation.learnerId,
     startsAt: lesson.startsAt.toISOString(),
     endsAt: lesson.endsAt.toISOString(),
     status: lesson.status as LessonStatus,

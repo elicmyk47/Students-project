@@ -14,8 +14,12 @@ import {
   toDateKey,
   weekdayOf,
 } from "@/lib/time";
-import { CalendarTabs } from "./CalendarTabs";
 import { Icon } from "@/components/Icon";
+import { ThumbsButton } from "@/components/ThumbsButton";
+import { getCalendarEvents, getUnratedSessions } from "@/lib/calendar";
+import { groupThumbsAction } from "@/app/skupiny/actions";
+import { rateLessonAction } from "./actions";
+import { CalendarTabs } from "./CalendarTabs";
 
 export default async function CalendarPage({ searchParams }: PageProps<"/kalendar">) {
   const user = await requireOnboardedUser();
@@ -38,36 +42,25 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
       select: { learnerId: true, tutorId: true, learner: { select: { name: true } }, tutor: { select: { name: true } } },
     },
   };
-  const [lessons, pending, upcoming, availability] = await Promise.all([
-    db.lesson.findMany({
-      where: {
-        status: { in: [LESSON_STATUS.proposed, LESSON_STATUS.accepted] },
-        startsAt: { gte: weekStart, lt: weekEnd },
-        conversation: mine,
-      },
-      include,
-      orderBy: { startsAt: "asc" },
-    }),
+  const now = new Date();
+  const [events, pending, upcoming, unrated, availability] = await Promise.all([
+    getCalendarEvents(user.id, { from: weekStart, to: weekEnd }),
     db.lesson.findMany({
       where: {
         status: LESSON_STATUS.proposed,
         proposerId: { not: user.id },
-        startsAt: { gt: new Date() },
+        startsAt: { gt: now },
         conversation: mine,
       },
       include,
       orderBy: { startsAt: "asc" },
     }),
-    db.lesson.findMany({
-      where: { status: LESSON_STATUS.accepted, startsAt: { gt: new Date() }, conversation: mine },
-      include,
-      orderBy: { startsAt: "asc" },
-      take: 5,
-    }),
+    getCalendarEvents(user.id, { from: now }, { acceptedOnly: true, take: 5 }),
+    getUnratedSessions(user.id),
     getWeeklyAvailability(user.id),
   ]);
 
-  type Lesson = (typeof lessons)[number];
+  type Lesson = (typeof pending)[number];
   const withWhom = (lesson: Lesson) =>
     lesson.conversation.tutorId === user.id
       ? `Doučuješ: ${lesson.conversation.learner.name}`
@@ -107,32 +100,72 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
         </section>
       )}
 
+      {unrated.length > 0 && (
+        <section className="mb-6 rounded-2xl bg-white p-5">
+          <h2 className="font-semibold">Jak se ti líbilo?</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Pokud bylo doučování fajn, dej palec nahoru. Nic jiného se nehodnotí.
+          </p>
+          <ul className="mt-3 divide-y divide-slate-100">
+            {unrated.map((s) => (
+              <li key={s.key} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <span className="text-sm">
+                  <span className="font-medium">{s.subject}</span>
+                  <span className="text-slate-600">
+                    {" "}
+                    · {shortDayFormat.format(s.startsAt)} · {s.kind === "group" ? "skupina, " : ""}
+                    {s.tutor}
+                  </span>
+                </span>
+                <form
+                  action={
+                    s.kind === "lesson"
+                      ? rateLessonAction.bind(null, s.id)
+                      : groupThumbsAction.bind(null, s.id, true, "/kalendar")
+                  }
+                >
+                  <ThumbsButton active={false} />
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="mb-6 rounded-2xl bg-white p-5">
         <h2 className="font-semibold">Nejbližší doučování</h2>
         {upcoming.length === 0 ? (
           <p className="mt-2 text-sm text-slate-500">
-            Zatím nemáš domluvené žádné doučování. Navrhnout ho můžeš v chatu tlačítkem s kalendářem vedle pole pro zprávu.
+            Zatím nemáš domluvené žádné doučování. Navrhnout ho můžeš v chatu tlačítkem s kalendářem vedle pole pro
+            zprávu, nebo se přihlas do některé ze{" "}
+            <Link href="/skupiny" className="font-medium text-brand-800 underline">
+              skupin
+            </Link>
+            .
           </p>
         ) : (
           <ul className="mt-3 divide-y divide-slate-100">
-            {upcoming.map((lesson) => (
-              <li key={lesson.id}>
+            {upcoming.map((event) => (
+              <li key={event.key}>
                 <Link
-                  href={`/zpravy/${lesson.conversationId}`}
+                  href={event.href}
                   className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-2 py-2.5 hover:bg-slate-50"
                 >
                   <span className="w-44 font-medium capitalize">
-                    {shortDayFormat.format(lesson.startsAt)} {timeFormat.format(lesson.startsAt)}–
-                    {timeFormat.format(lesson.endsAt)}
+                    {shortDayFormat.format(event.startsAt)} {timeFormat.format(event.startsAt)}–
+                    {timeFormat.format(event.endsAt)}
                   </span>
                   <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-sm font-medium text-brand-800">
-                    {lesson.subject.name}
+                    {event.subject}
                   </span>
-                  <span className="text-sm text-slate-600">{withWhom(lesson)}</span>
-                  {lesson.place && (
+                  <span className="inline-flex items-center gap-1 text-sm text-slate-600">
+                    {event.kind === "group" && <Icon name="users" className="h-3.5 w-3.5" />}
+                    {event.label}
+                  </span>
+                  {event.place && (
                     <span className="inline-flex items-center gap-1 text-sm text-slate-500">
                       <Icon name="pin" className="h-3.5 w-3.5" />
-                      {lesson.place}
+                      {event.place}
                     </span>
                   )}
                 </Link>
@@ -156,10 +189,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
       <div className="grid gap-3 lg:grid-cols-7">
         {days.map((date, i) => {
           const key = toDateKey(date);
-          const dayLessons = lessons.filter((l) => {
-            const p = pragueParts(l.startsAt);
-            return toDateKey(p) === key;
-          });
+          const dayEvents = events.filter((e) => toDateKey(pragueParts(e.startsAt)) === key);
           const free = availability.get(i + 1) ?? [];
           const isToday = key === todayKey;
           return (
@@ -180,34 +210,38 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
                 </div>
               ))}
 
-              {dayLessons.map((lesson) => {
-                const proposed = lesson.status === LESSON_STATUS.proposed;
-                return (
-                  <Link
-                    key={lesson.id}
-                    href={`/zpravy/${lesson.conversationId}`}
-                    className={`block rounded-xl border-2 p-2 text-sm transition hover:shadow-sm ${
-                      proposed ? "border-dashed border-amber-300 bg-amber-50" : "border-brand-500 bg-brand-100"
-                    }`}
-                  >
-                    <div className="font-semibold">
-                      {timeFormat.format(lesson.startsAt)}–{timeFormat.format(lesson.endsAt)}
+              {dayEvents.map((event) => (
+                <Link
+                  key={event.key}
+                  href={event.href}
+                  className={`block rounded-xl border-2 p-2 text-sm transition hover:shadow-sm ${
+                    event.proposed
+                      ? "border-dashed border-amber-300 bg-amber-50"
+                      : event.kind === "group"
+                        ? "border-slate-700 bg-slate-50"
+                        : "border-brand-500 bg-brand-100"
+                  }`}
+                >
+                  <div className="font-semibold">
+                    {timeFormat.format(event.startsAt)}–{timeFormat.format(event.endsAt)}
+                  </div>
+                  <div className="font-medium">{event.subject}</div>
+                  <div className="flex items-start gap-1 text-xs text-slate-600">
+                    {event.kind === "group" && <Icon name="users" className="mt-0.5 h-3 w-3 shrink-0" />}
+                    {event.label}
+                  </div>
+                  <div className="mt-1 line-clamp-2 text-xs text-slate-600">{event.topic}</div>
+                  {event.place && (
+                    <div className="flex items-center gap-1 text-xs text-slate-500">
+                      <Icon name="pin" className="h-3 w-3" />
+                      {event.place}
                     </div>
-                    <div className="font-medium">{lesson.subject.name}</div>
-                    <div className="text-xs text-slate-600">{withWhom(lesson)}</div>
-                    <div className="mt-1 line-clamp-2 text-xs text-slate-600">{lesson.topic}</div>
-                    {lesson.place && (
-                      <div className="flex items-center gap-1 text-xs text-slate-500">
-                        <Icon name="pin" className="h-3 w-3" />
-                        {lesson.place}
-                      </div>
-                    )}
-                    {proposed && <div className="mt-1 text-xs font-medium text-amber-800">Čeká na potvrzení</div>}
-                  </Link>
-                );
-              })}
+                  )}
+                  {event.proposed && <div className="mt-1 text-xs font-medium text-amber-800">Čeká na potvrzení</div>}
+                </Link>
+              ))}
 
-              {free.length === 0 && dayLessons.length === 0 && <p className="text-xs text-slate-400">—</p>}
+              {free.length === 0 && dayEvents.length === 0 && <p className="text-xs text-slate-400">—</p>}
             </div>
           );
         })}
