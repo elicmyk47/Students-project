@@ -64,6 +64,7 @@ e-mailem `@gymnaziumas.cz`. Tohle přihlášení funguje jen lokálně (`DEV_LOG
 
 - [docs/JAK-TO-FUNGUJE.md](docs/JAK-TO-FUNGUJE.md) – jak je aplikace postavená, průvodce kódem
 - [docs/DEMO.md](docs/DEMO.md) – scénář předvedení na schůzce
+- [docs/PREDANI.md](docs/PREDANI.md) – pro spolupracovníka: jak projekt převzít a propojit s jinou aplikací
 
 ### Google přihlášení
 
