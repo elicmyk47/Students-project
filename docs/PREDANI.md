@@ -1,11 +1,15 @@
 # Předání projektu – pro spolupracovníka
 
-Tenhle soubor je pro každého, kdo do projektu přichází (a pro jeho AI asistenta – Gemini,
-Claude apod.). Popisuje, co aplikace umí, jak ji spustit, jak je postavená a jak ji propojit
+Tenhle soubor je pro každého, kdo do projektu přichází (a pro jeho AI asistenta – ChatGPT,
+Gemini, Claude apod.). Popisuje, co aplikace umí, jak ji spustit, jak je postavená a jak ji propojit
 s další aplikací.
 
 Podrobnější průvodce kódem je v [JAK-TO-FUNGUJE.md](JAK-TO-FUNGUJE.md), scénář předvedení
 v [DEMO.md](DEMO.md).
+
+**Práce s ChatGPT:** nahraj mu celý zip projektu a napiš: *„Přečti si nejdřív docs/PREDANI.md
+a drž se pravidel v něm.“* Upravené soubory pak vracej do stejné složky (stejné názvy a cesty),
+ne jako nový projekt.
 
 ## Co to je
 
