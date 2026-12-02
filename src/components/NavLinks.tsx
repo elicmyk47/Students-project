@@ -74,6 +74,6 @@ export function NavLinks({ badges, isAdmin }: { badges: Record<string, number>; 
 function Badge({ count }: { count?: number }) {
   if (!count) return null;
   return (
-    <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold leading-5 text-slate-900">{count}</span>
+    <span className="rounded-full bg-brand-500 px-1.5 text-xs font-semibold leading-5 text-on-brand">{count}</span>
   );
 }

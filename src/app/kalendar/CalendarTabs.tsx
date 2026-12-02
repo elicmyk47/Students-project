@@ -5,7 +5,9 @@ const TABS = [
   { href: "/kalendar/dostupnost", label: "Dostupné termíny" },
 ];
 
-export function CalendarTabs({ active }: { active: string }) {
+/** Záložky kalendáře – „Dostupné termíny“ jsou jen pro doučovatele, doučovaný záložky nevidí. */
+export function CalendarTabs({ active, isTutor }: { active: string; isTutor: boolean }) {
+  if (!isTutor) return null;
   return (
     <div className="mb-6 inline-flex rounded-xl bg-white p-1 shadow-sm">
       {TABS.map((tab) => (
@@ -13,7 +15,7 @@ export function CalendarTabs({ active }: { active: string }) {
           key={tab.href}
           href={tab.href}
           className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
-            tab.href === active ? "bg-brand-500 text-slate-900" : "text-slate-600 hover:bg-slate-100"
+            tab.href === active ? "bg-brand-500 text-on-brand" : "text-slate-600 hover:bg-slate-100"
           }`}
         >
           {tab.label}

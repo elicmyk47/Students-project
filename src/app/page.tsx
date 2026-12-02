@@ -20,7 +20,7 @@ export default async function HomePage() {
       </p>
       <Link
         href="/prihlaseni"
-        className="mt-8 inline-block rounded-xl bg-brand-500 px-6 py-3 font-semibold text-slate-900 shadow-sm hover:bg-brand-600"
+        className="mt-8 inline-block rounded-xl bg-brand-500 px-6 py-3 font-semibold text-on-brand shadow-sm hover:bg-brand-600"
       >
         Přihlásit se školním účtem
       </Link>

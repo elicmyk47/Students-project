@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { LESSON_STATUS } from "@/lib/lessons";
+import { LESSON_STATUS, everyWeekday } from "@/lib/lessons";
 import { getWeeklyAvailability } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { dayFormat, shortDayFormat, timeFormat } from "@/lib/text";
@@ -13,6 +13,7 @@ import {
   pragueToDate,
   toDateKey,
   weekdayOf,
+  type MinuteRange,
 } from "@/lib/time";
 import { Icon } from "@/components/Icon";
 import { ThumbsButton } from "@/components/ThumbsButton";
@@ -57,10 +58,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
     }),
     getCalendarEvents(user.id, { from: now }, { acceptedOnly: true, take: 5 }),
     getUnratedSessions(user.id),
-    getWeeklyAvailability(user.id),
+    user.isTutor ? getWeeklyAvailability(user.id) : Promise.resolve(new Map<number, MinuteRange[]>()),
   ]);
 
   type Lesson = (typeof pending)[number];
+  // Opakovaný návrh = jedna položka (první termín) + počet termínů.
+  const seriesCount = (lesson: Lesson) => (lesson.seriesId ? pending.filter((l) => l.seriesId === lesson.seriesId).length : 1);
+  const pendingFirst = pending.filter((l, i) => !l.seriesId || pending.findIndex((x) => x.seriesId === l.seriesId) === i);
   const withWhom = (lesson: Lesson) =>
     lesson.conversation.tutorId === user.id
       ? `Doučuješ: ${lesson.conversation.learner.name}`
@@ -70,13 +74,13 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
 
   return (
     <div>
-      <CalendarTabs active="/kalendar" />
+      <CalendarTabs active="/kalendar" isTutor={user.isTutor} />
 
-      {pending.length > 0 && (
+      {pendingFirst.length > 0 && (
         <section className="mb-6 rounded-2xl border-2 border-amber-300 bg-white p-5">
           <h2 className="font-semibold">Čeká na tvoji odpověď</h2>
           <ul className="mt-3 space-y-2">
-            {pending.map((lesson) => (
+            {pendingFirst.map((lesson) => (
               <li key={lesson.id}>
                 <Link
                   href={`/zpravy/${lesson.conversationId}`}
@@ -86,7 +90,8 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
                     <span className="font-medium">{lesson.subject.name}</span>
                     <span className="text-slate-600">
                       {" "}
-                      · {dayFormat.format(lesson.startsAt)} {timeFormat.format(lesson.startsAt)} · {withWhom(lesson)}
+                      · {seriesCount(lesson) > 1 && `${everyWeekday(lesson.startsAt)} (${seriesCount(lesson)}×) od `}
+                      {dayFormat.format(lesson.startsAt)} {timeFormat.format(lesson.startsAt)} · {withWhom(lesson)}
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-800">
@@ -247,7 +252,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
         })}
       </div>
 
-      {availability.size === 0 && (
+      {user.isTutor && availability.size === 0 && (
         <p className="mt-6 text-sm text-slate-600">
           Ještě nemáš nastavené volné časy.{" "}
           <Link href="/kalendar/dostupnost" className="font-medium text-brand-800 underline">

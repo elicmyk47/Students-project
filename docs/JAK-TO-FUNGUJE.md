@@ -102,11 +102,14 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
 
 ### 4. Kalendář a návrh doučování
 
-- **Dostupné termíny** (`src/app/kalendar/dostupnost/`): každý si zadá, kdy má během týdne
-  čas. Ukládá se do tabulky `AvailabilitySlot`.
-- **Společný volný čas** (`getCommonFreeTimes` v `src/lib/schedule.ts`): pro každý den
-  příštích dvou týdnů vezme volné časy obou, najde průnik a odečte časy, kdy už má
-  některý z nich jiné doučování. Výsledek se v chatu ukáže jako tlačítka.
+- **Dostupné termíny** (`src/app/kalendar/dostupnost/`): jen doučovatel si zadá, kdy má během
+  týdne čas. Ukládá se do tabulky `AvailabilitySlot`.
+- **Volné termíny v chatu** (`getTutorFreeTimes` v `src/lib/schedule.ts`): pro každý den
+  příštích dvou týdnů vezme volné časy doučovatele a odečte časy, kdy už má doučovatel nebo
+  doučovaný jiné doučování či skupinu. Výsledek se v chatu ukáže jako tlačítka.
+- **Opakované doučování:** návrh s opakováním vytvoří jeden záznam `Lesson` za každý týden,
+  všechny se stejným `seriesId`. Kalendář a obsazené časy tak fungují beze změny; v chatu je
+  celá série jedna karta a potvrzení, odmítnutí i zrušení platí pro celou sérii.
 - **Návrh** (`ProposeLesson.tsx` → `POST /api/conversations/{id}/lessons`): vytvoří záznam
   v `Lesson` se stavem `PROPOSED` a zprávu, která se v chatu zobrazí jako karta (`LessonCard.tsx`).
 - **Potvrzení / odmítnutí / zrušení** (`PATCH /api/lessons/{id}`): změní stav a pošle do chatu
@@ -114,6 +117,10 @@ mít předmět…) a uloží je. Chybu vrátí zpět do formuláře.
   v `src/lib/lesson-actions.ts` (např. potvrdit může jen ten, kdo návrh nedostal od sebe).
 - **Čas:** vše se zadává v českém čase; v databázi je okamžik v UTC. Převody jsou
   v `src/lib/time.ts` (počítá i s letním časem).
+
+- **Tmavý režim:** přepínač (`ThemeToggle.tsx`) uloží volbu do cookie a layout podle ní přidá
+  třídě `<html>` třídu `dark`. Barvy tmavého režimu jsou v `src/app/globals.css` – přenastaví
+  barvy, které aplikace používá, takže stránky nepotřebují vlastní úpravy.
 
 ### 5. Palce nahoru a odznaky
 

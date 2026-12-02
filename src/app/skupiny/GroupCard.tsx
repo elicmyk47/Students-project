@@ -22,7 +22,7 @@ export function GroupCard({ group, userId }: { group: GroupWithDetails; userId: 
         {isMine ? (
           <Status className="bg-slate-800 text-white">Tvoje skupina</Status>
         ) : joined ? (
-          <Status className="bg-brand-500 text-slate-900">Přihlášen(a)</Status>
+          <Status className="bg-brand-500 text-on-brand">Přihlášen(a)</Status>
         ) : full ? (
           <Status className="bg-slate-100 text-slate-500">Plno</Status>
         ) : null}

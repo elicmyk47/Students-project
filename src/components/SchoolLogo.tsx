@@ -1,6 +1,7 @@
 // Znak Gymnázia Aš: tečky ve tvaru dvou vrcholů, nejvyšší tečka zelená.
 // Souřadnice podle souboru s logem školy.
-const DARK = "#424242";
+// Tmavé tečky přes CSS proměnnou, aby byly vidět i v tmavém režimu (viz globals.css).
+const DARK = "var(--logo-dark)";
 const DOTS: [x: number, y: number, fill: string][] = [
   [338, 64, "#8DC63F"],
   [318, 82, DARK],

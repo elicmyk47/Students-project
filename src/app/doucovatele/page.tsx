@@ -50,7 +50,7 @@ export default async function TutorsPage({ searchParams }: PageProps<"/doucovate
           className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         {subjectSlug && <input type="hidden" name="predmet" value={subjectSlug} />}
-        <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600">
+        <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-on-brand hover:bg-brand-600">
           Hledat
         </button>
       </form>
@@ -114,7 +114,7 @@ function FilterChip({ href, active, label }: { href: string; active: boolean; la
       href={href}
       className={`rounded-full border px-3 py-1.5 text-sm transition ${
         active
-          ? "border-brand-600 bg-brand-500 text-slate-900"
+          ? "border-brand-600 bg-brand-500 text-on-brand"
           : "border-slate-300 bg-white text-slate-700 hover:border-brand-300"
       }`}
     >

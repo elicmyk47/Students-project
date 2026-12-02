@@ -14,6 +14,7 @@ const MAX_PER_DAY = 6;
 export async function saveAvailability(_prev: AvailabilityState, formData: FormData): Promise<AvailabilityState> {
   const user = await getCurrentUser();
   if (!user) redirect("/prihlaseni");
+  if (!user.isTutor) return { error: "Volné časy zadává jen doučovatel." };
 
   let parsed: unknown;
   try {

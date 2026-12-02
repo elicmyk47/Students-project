@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LESSON_STATUS, type LessonDTO } from "@/lib/lessons";
-import { dayFormat, timeFormat } from "@/lib/text";
+import { LESSON_STATUS, everyWeekday, type LessonDTO } from "@/lib/lessons";
+import { dayFormat, shortDayFormat, timeFormat } from "@/lib/text";
 import { Icon } from "@/components/Icon";
 import type { ChatMessage } from "./Chat";
 
@@ -16,9 +16,10 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
 /** Karta s návrhem doučování uvnitř chatu. */
 export function LessonCard(props: {
   lesson: LessonDTO;
+  series: LessonDTO[]; // všechny termíny opakovaného doučování (u jednorázového jen tento)
   currentUserId: string;
   now: number;
-  onChanged: (lesson: LessonDTO, message?: ChatMessage) => void;
+  onChanged: (lesson: LessonDTO, message?: ChatMessage, series?: LessonDTO[]) => void;
 }) {
   const { lesson } = props;
   const [busy, setBusy] = useState(false);
@@ -30,6 +31,8 @@ export function LessonCard(props: {
   const isFuture = start.getTime() > props.now;
   const finished = lesson.status === LESSON_STATUS.accepted && end.getTime() <= props.now;
   const isLearner = lesson.learnerId === props.currentUserId;
+  const repeating = props.series.length > 1;
+  const last = repeating ? props.series.reduce((a, b) => (a.startsAt > b.startsAt ? a : b)) : lesson;
   const status = finished ? { label: "Proběhlo", className: "bg-slate-100 text-slate-600" } : STATUS_LABELS[lesson.status];
   const inactive = lesson.status === LESSON_STATUS.declined || lesson.status === LESSON_STATUS.cancelled;
 
@@ -47,7 +50,7 @@ export function LessonCard(props: {
       setError(data?.error ?? "Nepovedlo se, zkus to znovu.");
       return;
     }
-    props.onChanged(data.lesson, data.message);
+    props.onChanged(data.lesson, data.message, data.lessons);
   }
 
   return (
@@ -61,9 +64,19 @@ export function LessonCard(props: {
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${status.className}`}>{status.label}</span>
       </div>
       <div className={`mt-2 text-lg font-semibold ${inactive ? "line-through" : ""}`}>{lesson.subject.name}</div>
-      <div className="text-sm text-slate-700">
-        {dayFormat.format(start)} · {timeFormat.format(start)}–{timeFormat.format(end)}
-      </div>
+      {repeating ? (
+        <div className="text-sm text-slate-700">
+          <span className="font-medium">{capitalize(everyWeekday(start))}</span> · {timeFormat.format(start)}–
+          {timeFormat.format(end)}
+          <div className="text-slate-500">
+            {props.series.length}× · od {shortDayFormat.format(start)} do {shortDayFormat.format(new Date(last.startsAt))}
+          </div>
+        </div>
+      ) : (
+        <div className="text-sm text-slate-700">
+          {dayFormat.format(start)} · {timeFormat.format(start)}–{timeFormat.format(end)}
+        </div>
+      )}
       <p className="mt-2 text-sm">
         <span className="text-slate-500">Téma: </span>
         {lesson.topic}
@@ -80,7 +93,7 @@ export function LessonCard(props: {
           <button
             disabled={busy}
             onClick={() => act("accept")}
-            className="flex-1 rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-50"
+            className="flex-1 rounded-lg bg-brand-500 px-3 py-2 text-sm font-semibold text-on-brand hover:bg-brand-600 disabled:opacity-50"
           >
             Potvrdit
           </button>
@@ -110,15 +123,16 @@ export function LessonCard(props: {
           <button
             disabled={busy}
             onClick={() => {
-              if (confirm("Opravdu zrušit domluvené doučování?")) act("cancel");
+              if (confirm(repeating ? "Opravdu zrušit všechny zbývající termíny?" : "Opravdu zrušit domluvené doučování?"))
+                act("cancel");
             }}
             className="rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
           >
-            Zrušit doučování
+            {repeating ? "Zrušit zbývající termíny" : "Zrušit doučování"}
           </button>
         </div>
       )}
-      {finished && isLearner && (
+      {finished && isLearner && !repeating && (
         <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
           <span className="text-sm text-slate-600">Líbilo se ti doučování?</span>
           <button
@@ -127,7 +141,7 @@ export function LessonCard(props: {
             aria-pressed={lesson.thumbsUp}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition disabled:opacity-50 ${
               lesson.thumbsUp
-                ? "border-brand-600 bg-brand-500 text-slate-900"
+                ? "border-brand-600 bg-brand-500 text-on-brand"
                 : "border-slate-300 text-slate-600 hover:border-brand-500"
             }`}
           >
@@ -136,7 +150,7 @@ export function LessonCard(props: {
           </button>
         </div>
       )}
-      {finished && !isLearner && lesson.thumbsUp && (
+      {finished && !isLearner && !repeating && lesson.thumbsUp && (
         <p className="mt-3 flex items-center gap-1.5 border-t border-slate-100 pt-3 text-sm text-brand-800">
           <Icon name="thumbsUp" />
           Doučovanému se doučování líbilo.
@@ -145,4 +159,8 @@ export function LessonCard(props: {
       {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
     </div>
   );
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

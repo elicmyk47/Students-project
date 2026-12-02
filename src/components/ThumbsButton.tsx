@@ -6,7 +6,7 @@ export function ThumbsButton({ active }: { active: boolean }) {
     <button
       aria-pressed={active}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition ${
-        active ? "border-brand-600 bg-brand-500 text-slate-900" : "border-slate-300 text-slate-600 hover:border-brand-500"
+        active ? "border-brand-600 bg-brand-500 text-on-brand" : "border-slate-300 text-slate-600 hover:border-brand-500"
       }`}
     >
       <Icon name="thumbsUp" />

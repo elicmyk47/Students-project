@@ -30,14 +30,17 @@
 
 **5. Navrhnout termín jedním klikem**
 - Klikni na tlačítko s **kalendářem** vlevo od pole pro zprávu.
-- Aplikace ukáže, **kdy mají oba volno** (spočítá to z dostupných termínů obou
-  a vynechá časy, kdy už mají jiné doučování).
-- Klikni na nabídnutý čas → vyplní se datum a začátek. Napiš, co chceš probrat,
-  a pošli návrh.
+- Aplikace ukáže, **kdy má doučovatel volno** (podle jeho dostupných termínů
+  a bez časů, kdy už má některý z nich jiné doučování).
+- Klikni na nabídnutý čas → vyplní se datum a začátek. U **Opakování** vyber
+  třeba „Každé pondělí, 4×“, napiš, co chceš probrat, a pošli návrh.
+- V chatu je vidět i hotová série: Adam má s Petrem angličtinu **každý čtvrtek 4×**.
 
 **6. Kalendář**
 - **Kalendář** v menu: nejbližší doučování a týdenní přehled s volnými časy.
-- Záložka **Dostupné termíny**: tady si každý nastaví, kdy má během týdne čas.
+- Záložka **Dostupné termíny** (jen u doučovatele, např. Jana): tady si doučovatel
+  nastaví, kdy má během týdne čas. Doučovaný (Adam) ji nemá.
+- Ikonou měsíce v hlavičce přepni **tmavý režim**.
 
 **7. Dvě okna naživo**
 - V anonymním okně se přihlas jako **Jana Nováková (doučovatelka)**.

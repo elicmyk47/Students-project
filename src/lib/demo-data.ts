@@ -11,7 +11,7 @@ export type DemoUser = {
   isLearner: boolean;
   isTutor: boolean;
   bio: string;
-  free: FreeSlot[]; // pravidelný volný čas
+  free: FreeSlot[]; // pravidelný volný čas (zadávají jen doučovatelé)
   subjects?: string[]; // slugy předmětů
   isTeacher?: boolean; // odznak „Vyučující“
   teachesIndividually?: boolean; // výchozí true
@@ -26,7 +26,7 @@ export const DEMO_USERS: DemoUser[] = [
     isLearner: true,
     isTutor: false,
     bio: "Potřebuju pomoct hlavně s matikou a angličtinou.",
-    free: [[1, "14:00", "17:00"], [3, "14:00", "17:00"], [4, "14:00", "16:00"]],
+    free: [],
   },
   {
     email: "klara.markova@gymnaziumas.cz",
@@ -35,7 +35,7 @@ export const DEMO_USERS: DemoUser[] = [
     isLearner: true,
     isTutor: false,
     bio: "Jsem v primě a trochu se ztrácím ve fyzice.",
-    free: [[1, "13:00", "16:00"], [2, "14:00", "16:00"]],
+    free: [],
   },
   {
     email: "jana.novakova@gymnaziumas.cz",
@@ -69,7 +69,7 @@ export const DEMO_USERS: DemoUser[] = [
     isLearner: true,
     isTutor: false,
     bio: "",
-    free: [[2, "14:00", "16:00"]],
+    free: [],
   },
   {
     email: "tereza.kubickova@gymnaziumas.cz",
@@ -78,7 +78,7 @@ export const DEMO_USERS: DemoUser[] = [
     isLearner: true,
     isTutor: false,
     bio: "",
-    free: [[4, "14:00", "17:00"]],
+    free: [],
   },
   {
     email: "lukas.novotny@gymnaziumas.cz",
@@ -87,7 +87,7 @@ export const DEMO_USERS: DemoUser[] = [
     isLearner: true,
     isTutor: false,
     bio: "",
-    free: [[4, "14:00", "17:00"]],
+    free: [],
   },
   // Správce aplikace – může označit učitele odznakem „Vyučující“ (stránka Správa).
   {
@@ -179,6 +179,7 @@ export type DemoLesson = {
   topic: string;
   place: string;
   accepted: boolean;
+  repeat?: number; // opakovat každý týden (počet termínů)
 };
 
 // Ukázkové konverzace. `minutesAgo` = kdy byla zpráva poslána. Zpráva je buď text,
@@ -249,7 +250,7 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
       },
       {
         from: "tutor",
-        text: "Hi Adam! Klidně. Co třeba čtvrtek ve 14:30? Můžeme si povídat jen anglicky.",
+        text: "Hi Adam! Klidně. Co třeba každý čtvrtek ve 14:30, třeba čtyřikrát do zkoušení? Můžeme si povídat jen anglicky.",
         minutesAgo: 3 * DAY - 90,
       },
       {
@@ -262,6 +263,7 @@ export const DEMO_CONVERSATIONS: DemoConversation[] = [
           topic: "Konverzace na ústní zkoušení",
           place: "Učebna 12",
           accepted: true,
+          repeat: 4,
         },
         minutesAgo: 3 * DAY - 89,
       },

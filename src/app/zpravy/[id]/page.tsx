@@ -5,7 +5,7 @@ import { getConversationFor, markRead } from "@/lib/conversations";
 import { db } from "@/lib/db";
 import { subjectsForConversation } from "@/lib/lesson-actions";
 import { lessonSelect, toLessonDTO } from "@/lib/lessons";
-import { getCommonFreeTimes } from "@/lib/schedule";
+import { getTutorFreeTimes } from "@/lib/schedule";
 import { requireOnboardedUser } from "@/lib/session";
 import { Chat } from "./Chat";
 import { Icon } from "@/components/Icon";
@@ -29,7 +29,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
     }),
     db.lesson.findMany({ where: { conversationId: id }, select: lessonSelect }),
     subjectsForConversation(conversation),
-    getCommonFreeTimes(user.id, otherId),
+    getTutorFreeTimes(conversation.tutorId, conversation.learnerId),
   ]);
   await markRead(conversation, user.id);
 
@@ -68,6 +68,7 @@ export default async function ConversationPage({ params }: PageProps<"/zpravy/[i
         initialLessons={lessons.map(toLessonDTO)}
         subjects={subjects}
         freeTimes={freeTimes}
+        iAmTutor={!iAmLearner}
         groupsOnlyTutor={iAmLearner && !other.teachesIndividually ? other.id : null}
       />
     </div>

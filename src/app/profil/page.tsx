@@ -13,9 +13,9 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profil">
   return (
     <div className="mx-auto max-w-2xl">
       {vitejte ? (
-        <div className="mb-6 rounded-2xl bg-brand-500 p-6 text-slate-900">
+        <div className="mb-6 rounded-2xl bg-brand-500 p-6 text-on-brand">
           <h1 className="font-display text-xl">Vítej, {user.name.split(" ")[0]}!</h1>
-          <p className="mt-1 text-slate-800">
+          <p className="mt-1 text-on-brand/80">
             Než začneš, vyber si, jestli hledáš doučování, nebo chceš doučovat. Roli můžeš kdykoli
             změnit.
           </p>

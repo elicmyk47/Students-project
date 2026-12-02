@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { DEMO_CONVERSATIONS, DEMO_GROUPS, DEMO_PAST_LESSONS, DEMO_USERS } from "../src/lib/demo-data";
-import { LESSON_STATUS, describeLesson } from "../src/lib/lessons";
+import { LESSON_STATUS, describeLesson, describeSeries } from "../src/lib/lessons";
 import { addDays, nextOccurrence, pragueParts, pragueToDate, timeToMinutes } from "../src/lib/time";
 
 // Použití:
@@ -105,37 +105,50 @@ async function seedDemo() {
     });
 
     let lastLesson: { id: string; subject: { name: string }; startsAt: Date; endsAt: Date } | null = null;
+
+    let lastRepeat = 1;
     for (const m of demo.messages) {
       const senderId = m.from === "learner" ? learnerId : tutorId;
       const createdAt = minutesAgo(m.minutesAgo);
 
       if ("lesson" in m) {
-        const startsAt = nextOccurrence(m.lesson.weekday, timeToMinutes(m.lesson.time)!);
-        lastLesson = await prisma.lesson.create({
-          data: {
-            conversationId: conversation.id,
-            proposerId: senderId,
-            subjectId: subjectIds.get(m.lesson.subject)!,
-            startsAt,
-            endsAt: new Date(startsAt.getTime() + m.lesson.duration * 60_000),
-            topic: m.lesson.topic,
-            place: m.lesson.place,
-            status: m.lesson.accepted ? LESSON_STATUS.accepted : LESSON_STATUS.proposed,
-            createdAt,
-          },
-          select: { id: true, subject: { select: { name: true } }, startsAt: true, endsAt: true },
-        });
+        // Opakované doučování (`repeat` týdnů) = jeden termín za týden se stejným seriesId.
+        const repeat = m.lesson.repeat ?? 1;
+        const seriesId = repeat > 1 ? crypto.randomUUID() : null;
+        const first = nextOccurrence(m.lesson.weekday, timeToMinutes(m.lesson.time)!);
+        const firstDay = pragueParts(first);
+        for (let i = 0; i < repeat; i++) {
+          const startsAt = pragueToDate(addDays(firstDay, 7 * i), timeToMinutes(m.lesson.time)!);
+          const created = await prisma.lesson.create({
+            data: {
+              conversationId: conversation.id,
+              proposerId: senderId,
+              subjectId: subjectIds.get(m.lesson.subject)!,
+              startsAt,
+              endsAt: new Date(startsAt.getTime() + m.lesson.duration * 60_000),
+              topic: m.lesson.topic,
+              place: m.lesson.place,
+              status: m.lesson.accepted ? LESSON_STATUS.accepted : LESSON_STATUS.proposed,
+              seriesId,
+              createdAt,
+            },
+            select: { id: true, subject: { select: { name: true } }, startsAt: true, endsAt: true },
+          });
+          if (i === 0) lastLesson = created;
+        }
+        lastRepeat = repeat;
         await prisma.message.create({
           data: {
             conversationId: conversation.id,
             senderId,
-            body: `Návrh doučování: ${describeLesson(lastLesson)}`,
-            lessonId: lastLesson.id,
+            body: `Návrh doučování: ${describeSeries(lastLesson!, repeat)}`,
+            lessonId: lastLesson!.id,
             createdAt,
           },
         });
       } else {
-        const body = "confirmsLesson" in m ? `Doučování potvrzeno: ${describeLesson(lastLesson!)}` : m.text;
+        const body =
+          "confirmsLesson" in m ? `Doučování potvrzeno: ${describeSeries(lastLesson!, lastRepeat)}` : m.text;
         await prisma.message.create({ data: { conversationId: conversation.id, senderId, body, createdAt } });
       }
     }

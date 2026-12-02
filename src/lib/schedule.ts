@@ -4,7 +4,6 @@ import { GROUP_STATUS } from "@/lib/groups";
 import { LESSON_STATUS } from "@/lib/lessons";
 import {
   addDays,
-  intersectRanges,
   mergeRanges,
   pragueParts,
   pragueToDate,
@@ -61,16 +60,16 @@ const MIN_LENGTH = 30;
 const DAYS_AHEAD = 14;
 
 /**
- * Časy v příštích dvou týdnech, kdy mají oba uživatelé volno a nemají
- * jiné doučování. Výsledek je seřazený od nejbližšího.
+ * Časy v příštích dvou týdnech, kdy má doučovatel volno (volné časy zadává
+ * jen doučovatel) a kdy ani jeden z dvojice nemá jiné doučování nebo skupinu.
+ * Výsledek je seřazený od nejbližšího.
  */
-export async function getCommonFreeTimes(userA: string, userB: string, now = new Date()): Promise<FreeTime[]> {
+export async function getTutorFreeTimes(tutorId: string, learnerId: string, now = new Date()): Promise<FreeTime[]> {
   const today = pragueParts(now);
   const until = pragueToDate(addDays(today, DAYS_AHEAD), 0);
-  const [availA, availB, busyTimes] = await Promise.all([
-    getWeeklyAvailability(userA),
-    getWeeklyAvailability(userB),
-    getBusyTimes([userA, userB], now, until),
+  const [availability, busyTimes] = await Promise.all([
+    getWeeklyAvailability(tutorId),
+    getBusyTimes([tutorId, learnerId], now, until),
   ]);
 
   // Začátek nejdřív za hodinu, zaokrouhleno na čtvrthodinu.
@@ -80,10 +79,7 @@ export async function getCommonFreeTimes(userA: string, userB: string, now = new
   for (let i = 0; i < DAYS_AHEAD; i++) {
     const date = addDays(today, i);
     const weekday = weekdayOf(date);
-    let free = intersectRanges(
-      mergeRanges(availA.get(weekday) ?? []),
-      mergeRanges(availB.get(weekday) ?? []),
-    );
+    let free = mergeRanges(availability.get(weekday) ?? []);
     if (i === 0) free = subtractRanges(free, [{ startMinute: 0, endMinute: earliest }]);
 
     const dayStart = pragueToDate(date, 0).getTime();
@@ -106,14 +102,16 @@ export async function getCommonFreeTimes(userA: string, userB: string, now = new
   return result;
 }
 
-/** Počet návrhů doučování, které čekají na odpověď uživatele. */
-export function countPendingProposals(userId: string) {
-  return db.lesson.count({
+/** Počet návrhů doučování, které čekají na odpověď uživatele (opakovaná série = jeden návrh). */
+export async function countPendingProposals(userId: string) {
+  const pending = await db.lesson.findMany({
     where: {
       status: LESSON_STATUS.proposed,
       proposerId: { not: userId },
       startsAt: { gt: new Date() },
       conversation: { OR: [{ learnerId: userId }, { tutorId: userId }] },
     },
+    select: { id: true, seriesId: true },
   });
+  return new Set(pending.map((l) => l.seriesId ?? l.id)).size;
 }

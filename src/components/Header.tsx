@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 import { NavLinks } from "./NavLinks";
 import { Logo } from "./SchoolLogo";
 import { SignOutButton } from "./SignOutButton";
+import { ThemeToggle } from "./ThemeToggle";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -20,6 +21,7 @@ export async function Header() {
         <Link href="/" className="mr-auto md:mr-0" aria-label="Doučování – Gymnázium Aš">
           <Logo />
         </Link>
+        <ThemeToggle />
         {user && (
           <>
             <SignOutButton />

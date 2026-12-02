@@ -99,7 +99,7 @@ export function ProfileForm({ user, subjects }: Props) {
                   defaultChecked={user.subjectIds.includes(subject.id)}
                   className="peer sr-only"
                 />
-                <span className="block rounded-full border border-slate-300 px-3 py-1.5 text-sm transition peer-checked:border-brand-500 peer-checked:bg-brand-500 peer-checked:font-medium peer-checked:text-slate-900 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
+                <span className="block rounded-full border border-slate-300 px-3 py-1.5 text-sm transition peer-checked:border-brand-500 peer-checked:bg-brand-500 peer-checked:font-medium peer-checked:text-on-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand-300">
                   {subject.name}
                 </span>
               </label>
@@ -125,7 +125,8 @@ export function ProfileForm({ user, subjects }: Props) {
         </div>
       </section>
 
-      <section className={`${card} flex flex-wrap items-center justify-between gap-3`}>
+      {/* Volné časy zadává jen doučovatel. */}
+      <section className={`${card} flex flex-wrap items-center justify-between gap-3 ${isTutor ? "" : "hidden"}`}>
         <div>
           <h2 className="font-semibold">Kdy mám čas</h2>
           <p className="mt-1 text-sm text-slate-500">Volné časy si nastavíš v kalendáři.</p>
@@ -141,7 +142,7 @@ export function ProfileForm({ user, subjects }: Props) {
       <div className="flex items-center gap-4">
         <button
           disabled={pending}
-          className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-60"
+          className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-on-brand hover:bg-brand-600 disabled:opacity-60"
         >
           {pending ? "Ukládám…" : "Uložit profil"}
         </button>

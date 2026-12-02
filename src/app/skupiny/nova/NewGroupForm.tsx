@@ -73,7 +73,7 @@ export function NewGroupForm({ subjects }: { subjects: { id: string; name: strin
       <div className="flex items-center gap-4 pt-2">
         <button
           disabled={pending}
-          className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-60"
+          className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-on-brand hover:bg-brand-600 disabled:opacity-60"
         >
           {pending ? "Ukládám…" : "Vypsat skupinu"}
         </button>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { LESSON_DURATIONS, LESSON_LIMITS, type LessonDTO } from "@/lib/lessons";
+import { LESSON_DURATIONS, LESSON_LIMITS, LESSON_REPEAT_MAX, everyWeekday, type LessonDTO } from "@/lib/lessons";
 import type { FreeTime } from "@/lib/schedule";
 import { dayKey, shortDayFormat, timeFormat } from "@/lib/text";
 import type { ChatMessage } from "./Chat";
@@ -16,13 +16,15 @@ export function ProposeLesson(props: {
   conversationId: string;
   subjects: { id: string; name: string }[];
   freeTimes: FreeTime[];
-  onCreated: (lesson: LessonDTO, message: ChatMessage) => void;
+  iAmTutor: boolean; // volné časy jsou vždy doučovatelovy
+  onCreated: (lesson: LessonDTO, message: ChatMessage, series?: LessonDTO[]) => void;
   onClose: () => void;
 }) {
   const [subjectId, setSubjectId] = useState(props.subjects[0]?.id ?? "");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [duration, setDuration] = useState(60);
+  const [repeat, setRepeat] = useState(1);
   const [topic, setTopic] = useState("");
   const [place, setPlace] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function ProposeLesson(props: {
     const response = await fetch(`/api/conversations/${props.conversationId}/lessons`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ subjectId, date, time, duration, topic, place }),
+      body: JSON.stringify({ subjectId, date, time, duration, repeat, topic, place }),
     }).catch(() => null);
     setSending(false);
     const data = await response?.json().catch(() => null);
@@ -53,7 +55,7 @@ export function ProposeLesson(props: {
       setError(data?.error ?? "Návrh se nepodařilo odeslat.");
       return;
     }
-    props.onCreated(data.lesson, data.message);
+    props.onCreated(data.lesson, data.message, data.lessons);
   }
 
   return (
@@ -72,15 +74,23 @@ export function ProposeLesson(props: {
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-medium">Kdy máte volno oba (příští 2 týdny)</p>
+        <p className="mb-2 text-sm font-medium">
+          {props.iAmTutor ? "Kdy máš volno" : "Kdy má doučovatel volno"} (příští 2 týdny)
+        </p>
         {props.freeTimes.length === 0 ? (
-          <p className="text-sm text-slate-600">
-            Zatím nemáte žádný společný volný čas. Nastav si{" "}
-            <Link href="/kalendar/dostupnost" className="font-medium text-brand-800 underline">
-              dostupné termíny
-            </Link>
-            , nebo níže zadej vlastní termín.
-          </p>
+          props.iAmTutor ? (
+            <p className="text-sm text-slate-600">
+              Nemáš zadané žádné volné časy. Nastav si{" "}
+              <Link href="/kalendar/dostupnost" className="font-medium text-brand-800 underline">
+                dostupné termíny
+              </Link>
+              , nebo níže zadej vlastní termín.
+            </p>
+          ) : (
+            <p className="text-sm text-slate-600">
+              Doučovatel zatím nemá zadané volné časy – níže zadej vlastní termín.
+            </p>
+          )
         ) : (
           <div className="flex flex-wrap gap-2">
             {props.freeTimes.map((free) => {
@@ -93,7 +103,7 @@ export function ProposeLesson(props: {
                   onClick={() => pick(free)}
                   className={`rounded-lg border px-3 py-1.5 text-sm transition ${
                     selected === free.start
-                      ? "border-brand-600 bg-brand-500 font-medium text-slate-900"
+                      ? "border-brand-600 bg-brand-500 font-medium text-on-brand"
                       : "border-slate-300 bg-white hover:border-brand-500"
                   }`}
                 >
@@ -156,6 +166,17 @@ export function ProposeLesson(props: {
           </label>
         </div>
         <label className="block text-sm sm:col-span-2">
+          <span className="mb-1 block font-medium">Opakování</span>
+          <select value={repeat} onChange={(e) => setRepeat(Number(e.target.value))} className={field}>
+            <option value={1}>Jen jednou</option>
+            {Array.from({ length: LESSON_REPEAT_MAX - 1 }, (_, i) => i + 2).map((n) => (
+              <option key={n} value={n}>
+                {date ? `${capitalize(everyWeekday(`${date}T12:00:00`))}` : "Každý týden"}, {n}×
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm sm:col-span-2">
           <span className="mb-1 block font-medium">Co přesně chceš probrat?</span>
           <textarea
             required
@@ -184,7 +205,7 @@ export function ProposeLesson(props: {
       <div className="flex items-center gap-3">
         <button
           disabled={sending}
-          className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-50"
+          className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-on-brand hover:bg-brand-600 disabled:opacity-50"
         >
           {sending ? "Odesílám…" : "Poslat návrh"}
         </button>
@@ -192,4 +213,8 @@ export function ProposeLesson(props: {
       </div>
     </form>
   );
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

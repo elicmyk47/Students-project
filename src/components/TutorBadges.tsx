@@ -14,7 +14,7 @@ export function TutorBadges({ isTeacher, thumbs, size = "sm" }: { isTeacher: boo
       )}
       {thumbs >= RECOMMENDED_THRESHOLD && (
         <span
-          className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 font-medium text-slate-900"
+          className="inline-flex items-center gap-1 rounded-md bg-brand-500 px-2 py-0.5 font-medium text-on-brand"
           title={`Aspoň ${RECOMMENDED_THRESHOLD} palců nahoru od doučovaných`}
         >
           <Icon name="star" className="h-3.5 w-3.5" />

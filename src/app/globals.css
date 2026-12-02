@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tmavý režim zapíná třída .dark na <html> (přepínač v hlavičce). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-michroma);
@@ -17,6 +20,61 @@
   --color-brand-700: #5a8728;
   --color-brand-800: #476a22;
   --color-brand-900: #3b5820;
+  /* Text na zelených tlačítkách – zůstává tmavý i v tmavém režimu. */
+  --color-on-brand: #0f172a;
+}
+
+:root {
+  --logo-dark: #424242;
+}
+
+/*
+ * Tmavý režim: místo úprav v každé stránce přenastavíme barvy, které aplikace používá.
+ * Bílé karty ztmavnou, tmavý text zesvětlí, světlé podbarvení se změní na tmavé.
+ */
+:root.dark {
+  color-scheme: dark;
+  --logo-dark: #c9ced4;
+
+  --color-white: #1c2128;
+  --color-gray-200: #0f1317;
+
+  --color-slate-50: #232a33;
+  --color-slate-100: #2a323c;
+  --color-slate-200: #343d48;
+  --color-slate-300: #46505c;
+  --color-slate-400: #7d8794;
+  --color-slate-500: #9aa4b1;
+  --color-slate-600: #b6bec8;
+  --color-slate-700: #ccd3db;
+  --color-slate-800: #e2e7ec;
+  --color-slate-900: #f1f4f7;
+
+  --color-brand-50: #1f2a16;
+  --color-brand-100: #2a3a1c;
+  --color-brand-300: #4f6f2c;
+  --color-brand-600: #a9da6f;
+  --color-brand-800: #b8e08a;
+
+  --color-amber-50: #2e2614;
+  --color-amber-100: #3a2f12;
+  --color-amber-300: #8a6d1e;
+  --color-amber-600: #e0b14a;
+  --color-amber-700: #ebbf5c;
+  --color-amber-800: #f2cf7a;
+
+  --color-red-50: #3a1d1d;
+  --color-red-600: #f08a8a;
+  --color-red-700: #f4a3a3;
+
+  --color-emerald-100: #173a2b;
+  --color-emerald-700: #7fdcb0;
+  --color-rose-100: #3d1d26;
+  --color-rose-700: #f3a1b5;
+  --color-sky-100: #16303f;
+  --color-sky-700: #8cccf0;
+  --color-violet-100: #2b2342;
+  --color-violet-700: #c3b2f5;
 }
 
 body {

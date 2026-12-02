@@ -26,7 +26,7 @@ export default async function GroupsPage({ searchParams }: PageProps<"/skupiny">
         {canCreateGroups(user) && (
           <Link
             href="/skupiny/nova"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-on-brand hover:bg-brand-600"
           >
             <Icon name="plus" />
             Vypsat skupinu
@@ -92,7 +92,7 @@ function Chip({ href, active, label }: { href: string; active: boolean; label: s
       href={href}
       className={`rounded-full border px-3 py-1.5 text-sm transition ${
         active
-          ? "border-brand-500 bg-brand-500 font-medium text-slate-900"
+          ? "border-brand-500 bg-brand-500 font-medium text-on-brand"
           : "border-slate-300 bg-white text-slate-700 hover:border-brand-300"
       }`}
     >

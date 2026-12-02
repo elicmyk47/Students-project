@@ -123,7 +123,7 @@ export default async function GroupPage({ params, searchParams }: PageProps<"/sk
               <form action={joinGroupAction.bind(null, group.id)}>
                 <button
                   disabled={full}
-                  className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-slate-900 hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-xl bg-brand-500 px-6 py-3 font-semibold text-on-brand hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {full ? "Skupina je plná" : "Přihlásit se"}
                 </button>

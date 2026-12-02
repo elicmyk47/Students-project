@@ -54,7 +54,7 @@ export default async function TutorProfilePage({ params }: PageProps<"/doucovate
             </Link>
           ) : (
             <form action={startConversation.bind(null, tutor.id)}>
-              <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600">
+              <button className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-on-brand hover:bg-brand-600">
                 Napsat zprávu
               </button>
             </form>

@@ -11,15 +11,19 @@ Doučovaný najde doučovatele podle předmětu, prohlédne si jeho profil a dom
 - **Hledání** – filtr podle předmětu a vyhledávání podle jména/předmětu (bez ohledu na diakritiku).
 - **Chat** – jedna konverzace na dvojici doučovaný–doučovatel, nepřečtené zprávy v menu,
   nové zprávy se načítají automaticky.
-- **Dostupné termíny** – každý si nastaví, kdy má během týdne čas.
-- **Návrh doučování v chatu** – aplikace nabídne časy, kdy mají oba volno; jedním klikem
-  se vyplní návrh (předmět, datum, čas, téma, místo), druhá strana ho potvrdí nebo odmítne.
+- **Dostupné termíny** – doučovatel si nastaví, kdy má během týdne čas.
+- **Návrh doučování v chatu** – aplikace nabídne časy, kdy má doučovatel volno (a ani jeden
+  z dvojice nemá jiné doučování); jedním klikem se vyplní návrh (předmět, datum, čas, téma,
+  místo), druhá strana ho potvrdí nebo odmítne.
+- **Opakované doučování** – návrh jde opakovat každý týden (např. každé úterý 6×); potvrzuje
+  a ruší se celá série najednou.
 - **Můj kalendář** – nejbližší doučování, týdenní přehled a návrhy čekající na odpověď.
 - **Palec nahoru** – po doučování ho může dát doučovaný; nic negativního se nehodnotí.
 - **Odznaky** – „Vyučující“ pro učitele školy (přidává správce) a „Doporučeno“ pro doučovatele
   s aspoň 5 palci nahoru.
 - **Skupinové doučování** – doučovatel vypíše termín s počtem míst, ostatní se přihlásí.
   Každý doučovatel si volí, jestli doučuje jednotlivě, ve skupině, nebo obojí.
+- **Tmavý režim** – přepínač v hlavičce; volba se pamatuje v prohlížeči.
 
 ## Technologie
 

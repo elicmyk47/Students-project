@@ -34,6 +34,7 @@ export function Chat(props: {
   initialLessons: LessonDTO[];
   subjects: { id: string; name: string }[];
   freeTimes: FreeTime[];
+  iAmTutor: boolean;
   // Id doučovatele, který doučuje jen ve skupině – návrh individuálního doučování se nenabízí.
   groupsOnlyTutor: string | null;
   hint: string;
@@ -80,8 +81,9 @@ export function Chat(props: {
 
   // Po vytvoření nebo změně doučování: uložit stav, přidat zprávu a přepočítat
   // společný volný čas (router.refresh načte stránku znovu ze serveru).
-  function lessonChanged(lesson: LessonDTO, message?: ChatMessage) {
-    setLessons((current) => ({ ...current, [lesson.id]: lesson }));
+  // `series` = všechny termíny opakovaného doučování, které server vrátil spolu se změnou.
+  function lessonChanged(lesson: LessonDTO, message?: ChatMessage, series: LessonDTO[] = []) {
+    setLessons((current) => ({ ...current, ...byId(series), [lesson.id]: lesson }));
     if (message) addMessages([message]);
     router.refresh();
   }
@@ -122,15 +124,23 @@ export function Chat(props: {
               )}
               <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
                 {lesson ? (
-                  <LessonCard lesson={lesson} currentUserId={props.currentUserId} now={now} onChanged={lessonChanged} />
+                  <LessonCard
+                    lesson={lesson}
+                    series={
+                      lesson.seriesId ? Object.values(lessons).filter((l) => l.seriesId === lesson.seriesId) : [lesson]
+                    }
+                    currentUserId={props.currentUserId}
+                    now={now}
+                    onChanged={lessonChanged}
+                  />
                 ) : (
                   <div
                     className={`max-w-[80%] rounded-2xl px-4 py-2 ${
-                      mine ? "rounded-br-sm bg-brand-500 text-slate-900" : "rounded-bl-sm border border-slate-200 bg-white"
+                      mine ? "rounded-br-sm bg-brand-500 text-on-brand" : "rounded-bl-sm border border-slate-200 bg-white"
                     }`}
                   >
                     <p className="whitespace-pre-wrap break-words">{message.body}</p>
-                    <p className={`mt-0.5 text-right text-[11px] ${mine ? "text-slate-700" : "text-slate-400"}`}>
+                    <p className={`mt-0.5 text-right text-[11px] ${mine ? "text-on-brand/70" : "text-slate-400"}`}>
                       {timeFormat.format(date)}
                     </p>
                   </div>
@@ -147,9 +157,10 @@ export function Chat(props: {
           conversationId={props.conversationId}
           subjects={props.subjects}
           freeTimes={props.freeTimes}
+          iAmTutor={props.iAmTutor}
           onClose={() => setProposing(false)}
-          onCreated={(lesson, message) => {
-            lessonChanged(lesson, message);
+          onCreated={(lesson, message, series) => {
+            lessonChanged(lesson, message, series);
             setProposing(false);
           }}
         />
@@ -202,7 +213,7 @@ export function Chat(props: {
           />
           <button
             disabled={sending || !draft.trim()}
-            className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-slate-900 hover:bg-brand-600 disabled:opacity-50"
+            className="rounded-xl bg-brand-500 px-5 py-2.5 font-semibold text-on-brand hover:bg-brand-600 disabled:opacity-50"
           >
             Odeslat
           </button>
